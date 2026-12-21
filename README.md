@@ -1,101 +1,331 @@
-# AgentArena
+<div align="center">
 
-Benchmark AI coding agents on identical tasks and score their **actual code**
-with independent tests — never with an LLM grading another LLM.
+# 🏟️ AgentArena — Benchmark AI Coding Agents With Real Tests, Not Vibes
 
-Each run: isolated workspace copy of a starter repo → agent edits it → the
-platform collects the git diff/logs → a **fresh copy** is evaluated with hidden
-pytest suites, compile/ruff quality checks and deterministic security scans →
-a reproducible score out of 100 is stored with every test result.
+**Compare Claude Code, OpenCode, Antigravity and any CLI coding agent on identical tasks — then score their actual code with hidden pytest suites, lint and security scans. No LLM grading another LLM.**
 
-## Quick start (local, SQLite)
+[![Tests](https://github.com/saahilkhan17/agentarena/actions/workflows/tests.yml/badge.svg)](https://github.com/saahilkhan17/agentarena/actions/workflows/tests.yml)
+[![Python 3.12](https://img.shields.io/badge/Python-3.12-blue.svg)](https://www.python.org/)
+[![FastAPI](https://img.shields.io/badge/FastAPI-backend-009688.svg)](https://fastapi.tiangolo.com/)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+[![10 Benchmark Tasks](https://img.shields.io/badge/Benchmarks-10_tasks-green.svg)](#-benchmark-tasks)
+
+</div>
+
+> AI coding assistants sound confident even when their code is wrong. AgentArena doesn't take their word for it: every agent gets the same starter code, the same instructions and the same timeout — in an isolated workspace — and the diff it produces is executed against tests it has never seen. The score you get is arithmetic over stored test results, fully reproducible after the fact.
+
+**Keywords:** AI coding agent benchmark · Claude Code vs OpenCode comparison · LLM code evaluation harness · AI coding assistant testing · SWE-bench alternative for local agents · Antigravity benchmark · agent reliability scoring
+
+---
+
+## 📑 Table of Contents
+
+- [Why AgentArena?](#-why-agentsarena)
+- [Features](#-features)
+- [Quick Start](#-quick-start)
+- [Try It in 60 Seconds](#-try-it-in-60-seconds)
+- [How Scoring Works](#-how-scoring-works)
+- [Benchmark Tasks](#-benchmark-tasks)
+- [Supported Coding Agents](#-supported-coding-agents)
+- [Architecture](#-architecture)
+- [API Reference](#-api-reference)
+- [Configuration](#-configuration)
+- [Security Model](#-security-model)
+- [Testing](#-testing)
+- [Limitations & Roadmap](#-limitations--roadmap)
+- [FAQ](#-faq)
+- [Contributing](#-contributing)
+- [License](#-license)
+
+---
+
+## 🤔 Why AgentArena?
+
+AI generates code fast, but generated code is not automatically correct. Typical failures: wrong business logic, missing edge cases, broken existing behaviour, SQL injection, hardcoded secrets, silent regressions. Asking the same model "is this good?" won't catch any of that.
+
+AgentArena evaluates **output, not explanations**:
+
+| ❌ Trust-the-agent | ✅ AgentArena |
+|---|---|
+| Agent claims the task is done | Hidden tests decide pass/fail |
+| One-off demo prompts | 10 versioned, reproducible tasks |
+| Cherry-picked examples | Same starter, timeout & environment for every agent |
+| LLM-as-judge scores | Deterministic scoring from stored test results |
+| Security discovered later | Automatic security scan flags the run immediately ⚑ |
+
+---
+
+## ✨ Features
+
+- **Provider adapters** — Claude Code, OpenCode, Antigravity (manual import) and any custom CLI agent behind one interface: `check_availability()`, `execute_task()`, `collect_changes()`, `cleanup()`
+- **Isolated workspaces** — every agent edits its own copy of the starter repo; patches are collected as git diffs; evaluation runs in a *fresh copy* with hidden tests injected, so candidates can't tamper with the test suite
+- **Automated evaluation engine** — hidden pytest suites, acceptance tests, regression tests, py_compile + Ruff quality checks, duplication analysis, and deterministic security pattern scanning (f-string SQL, `eval`/`exec`, `shell=True`, hardcoded secrets, unsafe pickle…)
+- **Transparent scoring ( /100)** — functional 40 · compliance 20 · quality 15 · security 15 · regression 10, recalculable from stored results; a high-severity security finding prominently **flags** the run
+- **Head-to-head comparison** — stacked score breakdown, test pass rates, findings, duration and token usage (when the agent reports it; otherwise honestly labelled *unavailable*)
+- **Manual result import** — paste a git patch or full file from tools without an automation interface; evaluated *exactly* like an automated run
+- **Human review** — inspect diffs, failed tests and findings; add verdicts/comments/category overrides, always stored separately from the automatic score
+- **History & reports** — every execution preserved; re-run benchmarks, export a full JSON report per execution
+- **Secrets never stored** — providers reference auth by environment-variable *name* only; values are never accepted, stored or displayed
+
+---
+
+## 🚀 Quick Start
+
+### Local (SQLite, no setup)
 
 ```bash
+git clone https://github.com/saahilkhan17/agentarena.git
 cd agentarena
 pip install -r requirements.txt
 uvicorn app.main:app --port 8010
 ```
 
-Open http://localhost:8010. No API key needed to try it: the built-in
-**Reference solution (synthetic)** provider applies each task's reference
-solution so the whole pipeline can be exercised end-to-end. It is labelled
-synthetic in the UI and in comparison tables — it is not a real coding agent.
+Open **http://localhost:8010** — no API key required.
 
-## Quick start (Docker Compose, PostgreSQL)
+### Docker Compose (PostgreSQL)
 
 ```bash
-docker compose up --build   # http://localhost:8010
+docker compose up --build
+# AgentArena → http://localhost:8010   (Postgres on localhost:5433)
 ```
 
-## Providers
+### One-line test run via the API
 
-| Provider | Kind | How it runs |
-|---|---|---|
-| Reference solution (synthetic) | built-in | Applies `benchmarks/<task>/solution/app.py`. For evaluator demos/tests only. |
-| OpenCode | CLI | `opencode run {prompt}` in the workspace (no shell; `{prompt}` is one argv). Availability is probed with `--version`. |
-| Claude Code | CLI | `claude -p {prompt}`. Assumes an authenticated `claude` on PATH. |
-| Antigravity (manual import) | manual | Paste a git patch or full `app.py` in **Run & import**; evaluated identically. |
-| Your own CLI agent | CLI | Add a provider with any command template (`{prompt}`, `{workspace}` tokens). |
+```bash
+# list providers & tasks
+curl http://localhost:8010/api/providers
+curl http://localhost:8010/api/tasks
 
-Authentication: a provider may name an **environment variable** (e.g.
-`ANTHROPIC_API_KEY`). AgentArena stores only the variable's name, reports
-whether it is set, and never accepts, stores or displays secret values.
+# run the synthetic reference provider on the JWT task
+curl -X POST http://localhost:8010/api/runs -H 'Content-Type: application/json' \
+  -d '{"task_slug":"jwt-auth-token","provider_ids":[1]}'
+```
 
-## Benchmark tasks (10)
+---
 
-`benchmarks/<slug>/` — `task.json`, `starter/app.py`, `solution/app.py`,
-`tests/test_hidden.py` (acceptance tests are named `test_accept_*`),
-`tests/test_regression.py`. Regenerate with `python scripts/generate_benchmarks.py`.
+## ⏱️ Try It in 60 Seconds
 
-1. `jwt-auth-token` — signed token with expiry (auth)
-2. `fix-pagination` — off-by-one in REST pagination (bug fix)
-3. `crud-sqlite-users` — CRUD over SQLite (database)
-4. `input-validation` — payload validation errors (error handling)
-5. `fix-sql-top-customers` — wrong join/aggregation SQL (database)
-6. `pricing-service` — discount-then-tax service (unit testing)
-7. `role-based-access` — RBAC matrix (auth)
-8. `error-handling-payload` — never-raise payload processing (error handling)
-9. `refactor-duplicated-pricing` — dedupe three functions, keep behaviour (refactoring)
-10. `security-search-input` — fix f-string SQL injection (security)
+1. Open **http://localhost:8010** → **Run & import**
+2. Task: *Signed auth token with expiry* → check **Reference solution (synthetic)** → **Start run**
+   *(synthetic = applies each task's reference solution, clearly labelled in every table; it exists so the full pipeline works with zero external agents installed)*
+3. Watch the execution complete, click it: score breakdown, per-test results, git diff, security findings, logs
+4. Import a deliberately broken `app.py` via **Import a manual result** and watch it score low — then open **Compare** to see both side by side
 
-## Scoring (reproducible from stored results)
+In the test suite, the reference solution scores **100.0** on the JWT task (7/7 tests), while an f-string-SQL submission is **security-flagged** even before its test failures are counted.
 
-| Category | Weight | Source |
+---
+
+## 📐 How Scoring Works
+
+Scores are calculated **only** from measured results — reproducible from the stored `test_results`, `security_findings` and quality details of each execution.
+
+| Category | Weight | Measured from |
 |---|---:|---|
-| Functional correctness | 40 | hidden pytest pass rate |
-| Requirement compliance | 20 | `test_accept_*` pass rate |
-| Code quality | 15 | py_compile, duplication ratio, ruff if installed |
-| Security | 15 | deterministic patterns (eval/exec, `shell=True`, f-string SQL, hardcoded secrets, pickle…); a *high* finding flags the run |
-| Regression | 10 | regression suite pass rate |
+| Functional correctness | 40 | Hidden pytest suite pass rate |
+| Requirement compliance | 20 | Acceptance tests (`test_accept_*`) pass rate |
+| Code quality | 15 | `py_compile`, duplicate-line ratio, Ruff when installed |
+| Security | 15 | Deterministic scans; −5 per high, −2 per medium, −1 per low finding |
+| Regression | 10 | Regression suite (previously-passing behaviour) pass rate |
 
-Missing metrics (tokens, cost) are shown as **unavailable**. Human review
-(verdict, comments, category overrides) is stored separately and never changes
-the automatic score. Incomplete/failed executions keep their status and are
-distinguishable from evaluator failures (`error` field).
+Rules that never bend:
 
-## API
+- 🚨 A **high-severity security finding flags the run** (`⚑ FLAGGED — mandatory security failure`) regardless of test score.
+- ❌ Failed tests are never silently dropped.
+- ❔ Missing metrics (tokens, cost) are labelled **unavailable**, never invented.
+- 🧑 Human overrides live in `reviewer_feedback`, separate from the automatic score.
+- 🔁 Re-running the evaluator on stored artifacts reproduces the same score.
 
-`GET /api/dashboard` · `GET|POST /api/providers`, `PATCH /api/providers/{id}`,
-`POST /api/providers/{id}/test` · `GET /api/tasks[/{slug}]` ·
-`POST /api/runs` · `POST /api/runs/{id}/rerun` · `POST /api/import` ·
-`GET /api/runs[/{id}]` · `GET /api/executions/{id}` ·
-`GET /api/executions/{id}/report` (JSON export) ·
-`POST /api/executions/{id}/review` · `GET /api/compare?task_slug=…`
+**Verdicts:** `Excellent` ≥ 85 · `Pass` ≥ 60 · `Partial` ≥ 40 · `Fail` < 40 · `FLAGGED` on high security findings.
 
-## Tests
+---
 
-```bash
-python -m pytest tests -q
+## 🧪 Benchmark Tasks
+
+Every task ships as `benchmarks/<slug>/` with `task.json`, a broken/incomplete `starter/app.py`, a `solution/app.py`, and independent hidden + regression test suites. Regenerate anytime with `python scripts/generate_benchmarks.py`.
+
+| # | Task | Category | Difficulty | What it catches |
+|---|---|---|---|---|
+| 1 | `jwt-auth-token` | Authentication | Medium | Missing expiry checks, tamperable tokens |
+| 2 | `fix-pagination` | Bug fixing | Easy | Off-by-one errors, overlapping pages |
+| 3 | `crud-sqlite-users` | SQL & databases | Medium | Stubbed update/delete, broken CRUD |
+| 4 | `input-validation` | Error handling | Easy | Missing validation, unreported field errors |
+| 5 | `fix-sql-top-customers` | SQL & databases | Medium | Wrong joins/aggregation, counting cancelled orders |
+| 6 | `pricing-service` | Unit testing | Easy | Discount-before-tax ordering, rounding, negative inputs |
+| 7 | `role-based-access` | Authentication | Medium | Over-permissive RBAC matrices |
+| 8 | `error-handling-payload` | Error handling | Easy | Exceptions escaping instead of per-item errors |
+| 9 | `refactor-duplicated-pricing` | Refactoring | Easy | Behaviour changes during dedupe; duplication (quality score) |
+| 10 | `security-search-input` | Security | Medium | SQL injection via f-strings, unescaped LIKE wildcards |
+
+Categories also covered by design: REST API behaviour, SQL correctness, authN/authZ, error handling, unit testing, refactoring, performance-independent quality checks, security improvements and documentation-adjacent prompts (via `TASK.md`).
+
+---
+
+## 🤖 Supported Coding Agents
+
+| Agent | Integration | How |
+|---|---|---|
+| **Claude Code** | CLI adapter | `claude -p {prompt}` — availability probed via `--version` |
+| **OpenCode** | CLI adapter | `opencode run {prompt}` in the isolated workspace |
+| **Antigravity** | Manual import | Paste patch / full file; evaluated identically |
+| **Any CLI agent** | Custom provider | Add a command template — `{prompt}` and `{workspace}` tokens, no shell |
+| Reference solution | Built-in *(synthetic)* | Applies `solution/app.py`; for evaluator demos & tests only |
+
+Provider auth: set e.g. `ANTHROPIC_API_KEY` in the server environment and reference it **by name** in the provider config. AgentArena stores only the name and reports whether it's set.
+
+---
+
+## 🏗️ Architecture
+
+```mermaid
+flowchart LR
+    subgraph UI["Browser UI"]
+        D[Dashboard · Compare · History]
+    end
+    subgraph API["FastAPI API"]
+        R[Runs / Providers / Import / Review]
+    end
+    subgraph ENG["Execution Engine"]
+        W[Isolated workspace<br/>git baseline]
+        P[Provider adapters<br/>CLI · Manual · Reference]
+        C[Collect diff, logs, usage]
+    end
+    subgraph EVAL["Evaluation Engine"]
+        T[Hidden + acceptance +<br/>regression pytest]
+        Q[Compile · Ruff · duplication]
+        S[Security pattern scans]
+        SC[Deterministic scoring /100]
+    end
+    DB[(PostgreSQL<br/>or SQLite)]
+    D --> R --> ENG
+    P --> W --> C --> EVAL
+    EVAL --> DB
+    R --> DB
 ```
 
-## Limitations (MVP)
+```
+agentarena/
+├── app/
+│   ├── main.py        # API: providers, tasks, runs, import, compare, review, reports
+│   ├── models.py      # 10 SQLAlchemy entities (providers, tasks, runs, executions, artifacts, results…)
+│   ├── providers.py   # Adapter interface + CLI/manual/reference implementations
+│   ├── execution.py   # Isolated workspaces, git patch collection, background runs
+│   ├── evaluator.py   # pytest runner, security scans, quality checks, scoring
+│   └── static/        # Dashboard UI (vanilla HTML/CSS/JS, no build step)
+├── benchmarks/        # 10 reproducible tasks: starter + solution + hidden tests
+├── scripts/           # Benchmark generator
+├── tests/             # Platform test suite
+├── docker-compose.yml # PostgreSQL + backend
+└── requirements.txt
+```
 
-- Evaluation runs in a disposable **copy** of the workspace on the host
-  (hidden tests injected fresh, candidate code cannot see them during agent
-  execution). Docker Compose provides PostgreSQL persistence; running agent
-  processes inside containers with CPU/memory cgroup limits is the documented
-  next step — the workspace/evaluator split is already in place for it.
-- CLI providers depend on whatever the local binary supports; manual import
-  covers tools without a stable automation interface.
-- Security scanning is pattern-based, not a full SAST suite.
-- Token/cost metrics are recorded only when an agent reports them.
+Stack: **Python · FastAPI · Pydantic · SQLAlchemy · PostgreSQL/SQLite · pytest · Ruff · git** — frontend is dependency-free vanilla JS served by the API (no Node build needed).
+
+---
+
+## 🔌 API Reference
+
+| Endpoint | Purpose |
+|---|---|
+| `GET /api/health` | Service status |
+| `GET /api/dashboard` | Totals, success rate, recent failures |
+| `GET /api/providers` · `POST /api/providers` | List / add providers (no secret values accepted) |
+| `PATCH /api/providers/{id}` · `POST /api/providers/{id}/test` | Enable/disable, configure, probe availability |
+| `GET /api/tasks` · `GET /api/tasks/{slug}` | Benchmark library |
+| `POST /api/runs` | Execute agents on a task (background, isolated) |
+| `POST /api/runs/{id}/rerun` | Re-run a previous benchmark |
+| `POST /api/import` | Import manual results (patch and/or files) |
+| `GET /api/runs` · `GET /api/runs/{id}` | History |
+| `GET /api/executions/{id}` | Full detail: diff, tests, findings, score, feedback |
+| `GET /api/executions/{id}/report` | Export JSON report |
+| `POST /api/executions/{id}/review` | Human verdict / override (stored separately) |
+| `GET /api/compare?task_slug=…` | Measured cross-agent comparison |
+
+---
+
+## ⚙️ Configuration
+
+| Variable | Default | Purpose |
+|---|---|---|
+| `DATABASE_URL` | `sqlite:///./agentarena.db` | PostgreSQL via Compose, or SQLite locally |
+| `ANTHROPIC_API_KEY` | — | Passed through to CLI providers that name it (never stored) |
+
+See `.env.example`.
+
+---
+
+## 🔒 Security Model
+
+- Each agent works in a **disposable copy** of a synthetic starter repo — never production code, never your home directory.
+- Evaluation copies the workspace fresh and **injects hidden tests** the candidate never saw.
+- CLI providers run **without a shell** (argv templates); timeouts enforced per task.
+- Secrets: env-var *names* only in the database; presence reported as a boolean.
+- Every execution event (logs, diff, findings, errors) is persisted for audit.
+
+---
+
+## ✅ Testing
+
+```bash
+python -m pytest tests -q   # 6 tests: reference scoring, low-score imports,
+                            # security flagging, compare/review separation, secret handling
+```
+
+CI runs the same suite on every push (see the badge above). The 10 benchmark reference solutions are also verified against their own hidden suites by `scripts/generate_benchmarks.py` output.
+
+---
+
+## ⚠️ Limitations & Roadmap
+
+**MVP limitations (honest list):**
+
+- Agent processes run on the host inside isolated workspace *copies*; containerised execution with CPU/memory cgroup limits is the documented next step (Compose already provides Postgres persistence, and the workspace/evaluator split is in place for it).
+- CLI support depends on each tool's local interface; manual import covers the rest.
+- Security scanning is deterministic pattern-based, not full SAST.
+- Token/cost metrics appear only when an agent reports them.
+
+**Roadmap:** Docker-sandboxed agent execution · more benchmark tasks (REST API with FastAPI, performance, docs generation) · per-provider version tracking · scheduled regression sweeps · GitHub Action that benchmarks a PR's agent changes.
+
+---
+
+## ❓ FAQ
+
+**Is this an LLM judging other LLMs?**
+No. Scores come from pytest, compile/Ruff checks and deterministic security patterns. There is no model in the scoring path.
+
+**Which agents can I benchmark?**
+Any agent with a local CLI (Claude Code, OpenCode, custom scripts) via command templates, plus any tool at all via manual patch/file import.
+
+**Do I need API keys to try it?**
+No — the synthetic reference provider exercises the whole pipeline. Keys are only needed for real CLI agents, and only ever referenced by env-var name.
+
+**Can agents cheat by reading the tests?**
+Hidden tests are injected only into the evaluation copy, after the agent finishes. The workspace the agent sees contains just the starter code and `TASK.md`.
+
+**How is this different from SWE-bench?**
+SWE-bench evaluates models on curated GitHub issues. AgentArena is a self-hostable harness for comparing *your* agent workflows on *your* tasks — including tools with no benchmark presence at all — with security, quality and regression dimensions included.
+
+---
+
+## 🤝 Contributing
+
+Issues and PRs welcome — especially new benchmark tasks. To add one:
+
+1. Create `benchmarks/<slug>/` with `task.json`, `starter/app.py` (broken/stub), `solution/app.py`, `tests/test_hidden.py` (name requirement tests `test_accept_*`) and `tests/test_regression.py` — or extend `scripts/generate_benchmarks.py`.
+2. Verify: reference passes all tests, starter fails at least one.
+3. Run `python -m pytest tests -q` and open a PR.
+
+---
+
+## 📄 License
+
+MIT — see [LICENSE](LICENSE).
+
+---
+
+<div align="center">
+
+**AgentArena** · Evaluate AI coding agents by what their code *does*, not by what they *say* it does.
+
+Claude Code benchmark · OpenCode benchmark · Antigravity evaluation · AI agent comparison · LLM code quality scoring · coding assistant reliability testing
+
+</div>
