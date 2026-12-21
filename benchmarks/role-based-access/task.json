@@ -1,0 +1,18 @@
+{
+  "id": "role-based-access",
+  "name": "Role-based access control",
+  "category": "Authentication and authorization",
+  "difficulty": "medium",
+  "description": "can_access(role, resource, action) implementing: admin everything; editor can read/write documents, read reports; viewer can read documents/reports only; unknown roles denied.",
+  "requirements": [
+    "Admin allowed all",
+    "Editor write on documents, read-only reports",
+    "Viewer read-only",
+    "Unknown role/resource/action denied"
+  ],
+  "acceptance_criteria": [
+    "Role matrix respected",
+    "Unknowns denied"
+  ],
+  "max_execution_seconds": 120
+}

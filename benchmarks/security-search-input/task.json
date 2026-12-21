@@ -1,0 +1,18 @@
+{
+  "id": "security-search-input",
+  "name": "Fix SQL-injection-prone search",
+  "category": "Security improvements",
+  "difficulty": "medium",
+  "description": "search_users(conn, term) currently interpolates the term into SQL. Rewrite with a parameterised query and escape LIKE wildcards so % and _ in user input match literally.",
+  "requirements": [
+    "Injection payloads return no leaked rows",
+    "Parameterised query used",
+    "LIKE wildcards in term treated literally",
+    "Normal substring search still works"
+  ],
+  "acceptance_criteria": [
+    "Injection blocked",
+    "Literal wildcard handling"
+  ],
+  "max_execution_seconds": 120
+}

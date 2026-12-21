@@ -1,0 +1,19 @@
+{
+  "id": "fix-pagination",
+  "name": "Fix broken REST pagination",
+  "category": "Bug fixing",
+  "difficulty": "easy",
+  "description": "paginate() returns wrong slices: page 2 repeats items and the last page drops the tail.",
+  "requirements": [
+    "Pages are 1-indexed",
+    "No overlap between pages",
+    "Last partial page returns remainder",
+    "Out-of-range page returns empty list"
+  ],
+  "acceptance_criteria": [
+    "Page 1 returns first per_page items",
+    "Page 2 starts after page 1",
+    "Final partial page is complete"
+  ],
+  "max_execution_seconds": 120
+}

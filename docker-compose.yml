@@ -1,0 +1,26 @@
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: agentarena
+      POSTGRES_USER: agentarena
+      POSTGRES_PASSWORD: agentarena
+    ports: ["5433:5432"]
+    volumes: ["pgdata:/var/lib/postgresql/data"]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U agentarena"]
+      interval: 3s
+      retries: 10
+  backend:
+    build: .
+    depends_on:
+      db:
+        condition: service_healthy
+    ports: ["8010:8000"]
+    environment:
+      DATABASE_URL: postgresql://agentarena:agentarena@db:5432/agentarena
+    volumes:
+      - workspaces:/srv/data/workspaces
+volumes:
+  pgdata:
+  workspaces:

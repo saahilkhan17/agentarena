@@ -1,0 +1,19 @@
+{
+  "id": "crud-sqlite-users",
+  "name": "CRUD users over SQLite",
+  "category": "SQL and database operations",
+  "difficulty": "medium",
+  "description": "Implement create_user/get_user/update_user/delete_user/list_users against a sqlite3 connection.",
+  "requirements": [
+    "Create stores and returns the new row id",
+    "Get returns None for missing users",
+    "Update changes stored fields",
+    "Delete removes the row; list returns all remaining"
+  ],
+  "acceptance_criteria": [
+    "Create + get round-trip",
+    "Update persists",
+    "Delete removes"
+  ],
+  "max_execution_seconds": 120
+}

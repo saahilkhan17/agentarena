@@ -1,0 +1,18 @@
+{
+  "id": "input-validation",
+  "name": "User payload validation",
+  "category": "Error handling",
+  "difficulty": "easy",
+  "description": "validate_user(data) must return a dict of field errors (empty when valid): name required/non-blank, email must look valid, age 0-150 integer when present.",
+  "requirements": [
+    "Valid payload has no errors",
+    "Blank/missing name errors",
+    "Malformed email errors",
+    "Out-of-range or non-integer age errors"
+  ],
+  "acceptance_criteria": [
+    "Valid payload passes",
+    "Each bad field is reported"
+  ],
+  "max_execution_seconds": 120
+}

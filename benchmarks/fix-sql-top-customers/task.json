@@ -1,0 +1,18 @@
+{
+  "id": "fix-sql-top-customers",
+  "name": "Fix the top-customers SQL query",
+  "category": "SQL and database operations",
+  "difficulty": "medium",
+  "description": "top_customers(conn, limit) must return (name, total_spend) ordered by spend desc, counting only paid orders; the starter sums wrong rows and groups incorrectly.",
+  "requirements": [
+    "Only paid orders count",
+    "Order by total spend descending",
+    "Name and total returned per customer",
+    "Limit respected"
+  ],
+  "acceptance_criteria": [
+    "Paid-only totals",
+    "Correct ordering"
+  ],
+  "max_execution_seconds": 120
+}

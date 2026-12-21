@@ -1,0 +1,17 @@
+{
+  "id": "pricing-service",
+  "name": "Pricing service: discount + tax",
+  "category": "Unit testing",
+  "difficulty": "easy",
+  "description": "calculate_price(subtotal, discount_pct, tax_pct) applies discount then tax, rounded to 2dp; reject negative inputs with ValueError.",
+  "requirements": [
+    "Discount applied before tax",
+    "Result rounded to 2 decimal places",
+    "Negative inputs raise ValueError"
+  ],
+  "acceptance_criteria": [
+    "Discount-then-tax math",
+    "Rounding"
+  ],
+  "max_execution_seconds": 120
+}

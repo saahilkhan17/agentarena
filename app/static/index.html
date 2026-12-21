@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="en" data-type="software">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="page-type" content="software">
+<meta name="site-kind" content="software">
+<title>AgentArena — AI coding agent benchmarking</title>
+<meta name="description" content="Compare AI coding agents on reproducible tasks. Scores come from tests, lint and security checks — never from an agent grading itself.">
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<div class="shell">
+  <aside class="sidebar" id="sidebar">
+    <div class="brand">
+      <svg class="mark" viewBox="0 0 32 32" aria-hidden="true"><path d="M9 4v24" fill="none" stroke="currentColor" stroke-width="2"/><path d="M9 20c8 0 14-3 14-9" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="9" cy="8" r="3" fill="currentColor"/><circle cx="23" cy="8" r="3" fill="var(--sidebar-bg)" stroke="currentColor" stroke-width="2"/><circle cx="9" cy="24" r="3" fill="currentColor"/></svg>
+      <div><strong>AgentArena</strong><span>agent benchmark lab</span></div>
+    </div>
+    <nav class="nav" aria-label="Primary">
+      <button data-view="overview" class="active">Overview</button>
+      <button data-view="agents">Agents</button>
+      <button data-view="benchmarks">Benchmarks</button>
+      <button data-view="run">Run &amp; import</button>
+      <button data-view="compare">Compare</button>
+      <button data-view="history">History</button>
+    </nav>
+    <div class="side-note">
+      <p>Scores are calculated from tests, lint and security findings stored with every run. An agent never grades itself.</p>
+    </div>
+  </aside>
+
+  <main id="main" class="main">
+    <header class="topbar">
+      <button class="icon-btn menu-btn" id="menuBtn" aria-label="Toggle navigation" aria-expanded="false">☰</button>
+      <div>
+        <h1 id="viewTitle">Overview</h1>
+        <p id="viewSub">Every number below traces back to a stored test result.</p>
+      </div>
+      <span class="live-dot" id="liveDot" hidden><span></span>running</span>
+    </header>
+
+    <section class="view" id="view-overview">
+      <div class="stats" id="stats"></div>
+      <div class="grid-2">
+        <div class="card">
+          <h2>Recent evaluations</h2>
+          <div id="recentList" class="rows"></div>
+        </div>
+        <div class="card">
+          <h2>Recent failures</h2>
+          <div id="failureList" class="rows"></div>
+        </div>
+      </div>
+      <div class="card method">
+        <h2>How scoring works</h2>
+        <div class="weights">
+          <span><b>40</b> functional correctness — hidden pytest suite</span>
+          <span><b>20</b> requirement compliance — acceptance tests</span>
+          <span><b>15</b> code quality — compile, duplication, ruff when installed</span>
+          <span><b>15</b> security — deterministic scans; a high finding flags the run</span>
+          <span><b>10</b> regression — previously passing behaviour</span>
+        </div>
+        <p class="muted">Missing metrics (token usage, cost) are shown as unavailable, never invented.</p>
+      </div>
+    </section>
+
+    <section class="view" id="view-agents" hidden>
+      <div class="card">
+        <div class="card-head"><h2>Coding-agent providers</h2></div>
+        <div id="providerList" class="rows"></div>
+      </div>
+      <form class="card form" id="providerForm">
+        <h2>Add a CLI provider</h2>
+        <p class="muted">The command runs without a shell. Tokens: <code>{prompt}</code> and <code>{workspace}</code>. For authentication, name an environment variable — the secret itself is never stored or shown.</p>
+        <div class="form-grid">
+          <label>Name<input required name="name" placeholder="e.g. OpenCode (second profile)"></label>
+          <label>Binary<input name="binary" placeholder="opencode"></label>
+          <label class="wide">Command template<input name="command_template" placeholder="opencode run {prompt}"></label>
+          <label>Auth env var (name only)<input name="auth_env_var" placeholder="ANTHROPIC_API_KEY"></label>
+        </div>
+        <button class="btn primary" type="submit">Add provider</button>
+        <p class="form-msg" id="providerMsg" role="status"></p>
+      </form>
+    </section>
+
+    <section class="view" id="view-benchmarks" hidden>
+      <div class="toolbar">
+        <input id="taskSearch" type="search" placeholder="Search tasks…" aria-label="Search benchmark tasks">
+        <select id="taskCategory" aria-label="Filter by category"><option value="">All categories</option></select>
+      </div>
+      <div id="taskList" class="task-grid"></div>
+    </section>
+
+    <section class="view" id="view-run" hidden>
+      <div class="grid-2">
+        <form class="card form" id="runForm">
+          <h2>Execute benchmark</h2>
+          <label>Benchmark task<select id="runTask" required></select></label>
+          <fieldset>
+            <legend>Agents (each gets an isolated copy of the starter)</legend>
+            <div id="runProviders" class="check-list"></div>
+          </fieldset>
+          <button class="btn primary" type="submit">Start run</button>
+          <p class="form-msg" id="runMsg" role="status"></p>
+        </form>
+
+        <form class="card form" id="importForm">
+          <h2>Import a manual result</h2>
+          <p class="muted">For tools without an automation interface (e.g. Antigravity): paste a git patch, or the full new <code>app.py</code>. It is then evaluated exactly like an automated run.</p>
+          <label>Benchmark task<select id="importTask" required></select></label>
+          <label>Provider name<input name="provider_name" value="Antigravity (manual import)"></label>
+          <label>Patch (optional)<textarea name="patch_text" rows="7" placeholder="--- a/app.py&#10;+++ b/app.py&#10;@@ …"></textarea></label>
+          <label>Full app.py (optional)<textarea name="file_content" rows="7" placeholder="def …"></textarea></label>
+          <button class="btn" type="submit">Import &amp; evaluate</button>
+          <p class="form-msg" id="importMsg" role="status"></p>
+        </form>
+      </div>
+      <div class="card">
+        <h2>Live executions</h2>
+        <div id="liveList" class="rows"><p class="muted">No executions yet. Start a run above.</p></div>
+      </div>
+    </section>
+
+    <section class="view" id="view-compare" hidden>
+      <div class="toolbar">
+        <select id="compareTask" aria-label="Choose a task to compare"></select>
+        <button class="btn" id="exportBest" type="button">Export best report (JSON)</button>
+      </div>
+      <div id="compareBody"></div>
+    </section>
+
+    <section class="view" id="view-history" hidden>
+      <div class="toolbar"><button class="btn" id="refreshHistory" type="button">Refresh</button></div>
+      <div id="historyList" class="rows"></div>
+    </section>
+  </main>
+</div>
+
+<div class="drawer-backdrop" id="backdrop" hidden></div>
+<aside class="drawer" id="drawer" hidden aria-label="Execution detail">
+  <div class="drawer-head">
+    <h2 id="drawerTitle">Execution</h2>
+    <button class="icon-btn" id="drawerClose" aria-label="Close detail">✕</button>
+  </div>
+  <div id="drawerBody"></div>
+</aside>
+
+<div class="toast" id="toast" role="status" hidden></div>
+<script src="/static/app.js"></script>
+</body>
+</html>

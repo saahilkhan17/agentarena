@@ -1,0 +1,17 @@
+{
+  "id": "error-handling-payload",
+  "name": "Payload processing that never raises",
+  "category": "Error handling",
+  "difficulty": "easy",
+  "description": "process_scores(payload) returns (scores, errors): divides each raw value by 10, collecting per-item errors instead of raising on bad input.",
+  "requirements": [
+    "Valid numbers converted",
+    "Bad items become error strings, not exceptions",
+    "Non-list payload returns empty scores with one error"
+  ],
+  "acceptance_criteria": [
+    "No exception escapes",
+    "Per-item errors collected"
+  ],
+  "max_execution_seconds": 120
+}

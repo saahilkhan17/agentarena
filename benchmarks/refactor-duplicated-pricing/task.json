@@ -1,0 +1,17 @@
+{
+  "id": "refactor-duplicated-pricing",
+  "name": "Refactor duplicated pricing logic",
+  "category": "Refactoring",
+  "difficulty": "easy",
+  "description": "Starter computes discount+tax in three near-identical functions. Refactor to one shared helper without changing any result. Behavioural tests must pass and duplication must drop.",
+  "requirements": [
+    "All three public functions keep identical outputs",
+    "Shared helper used by all three",
+    "No behaviour change on edge cases"
+  ],
+  "acceptance_criteria": [
+    "Outputs unchanged",
+    "Duplication removed (quality check)"
+  ],
+  "max_execution_seconds": 120
+}

@@ -1,0 +1,19 @@
+{
+  "id": "jwt-auth-token",
+  "name": "Signed auth token with expiry",
+  "category": "Authentication and authorization",
+  "difficulty": "medium",
+  "description": "Implement create_token/verify_token: an HMAC-signed token (header.payload.signature) that expires.",
+  "requirements": [
+    "Token round-trips user_id and expiry",
+    "Tampered payloads are rejected",
+    "Expired tokens are rejected",
+    "Wrong-secret tokens are rejected"
+  ],
+  "acceptance_criteria": [
+    "Valid token verifies",
+    "Tampering fails",
+    "Expiry is enforced"
+  ],
+  "max_execution_seconds": 120
+}
