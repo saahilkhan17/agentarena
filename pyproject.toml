@@ -1,0 +1,25 @@
+[tool.ruff]
+line-length = 120
+target-version = "py312"
+extend-exclude = ["benchmarks"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W"]
+# Existing app/ and scripts/ code contains lines > 120 chars; ignore E501 to stay clean without reformatting.
+ignore = ["E501"]
+
+[tool.coverage.run]
+source = ["app"]
+omit = ['*data/workspaces*', '*benchmarks*']
+
+[tool.coverage.report]
+show_missing = true
+skip_covered = false
+omit = ['data/*', '*/data/*']
+exclude_lines = [
+    "pragma: no cover",
+    "if __name__ == .__main__.:",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
