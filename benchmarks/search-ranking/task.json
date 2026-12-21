@@ -1,0 +1,20 @@
+{
+  "id": "search-ranking",
+  "name": "Weighted document search ranking",
+  "category": "Search",
+  "difficulty": "medium",
+  "description": "Implement rank_results(query, documents) with case-insensitive weighted scoring favoring title matches and exact phrase matches.",
+  "requirements": [
+    "Weight title term matches higher than body term matches",
+    "Award a bonus for exact phrase matches in title or body",
+    "Match case-insensitively and exclude zero-score documents",
+    "Break score ties by ascending document id",
+    "Return [] for empty or whitespace-only queries"
+  ],
+  "acceptance_criteria": [
+    "Title matches outrank body-only matches",
+    "Exact phrase matches outrank scattered term matches",
+    "Zero-score documents are excluded and ties sort by ascending id"
+  ],
+  "max_execution_seconds": 120
+}

@@ -1,0 +1,20 @@
+{
+  "id": "lru-cache-ttl",
+  "name": "LRU cache with TTL expiry",
+  "category": "Caching",
+  "difficulty": "medium",
+  "description": "Implement TTLCache with bounded LRU eviction and per-entry time-to-live expiration.",
+  "requirements": [
+    "Evicts least recently used entry when exceeding maxsize",
+    "get() refreshes entry recency",
+    "Entries expire after ttl_seconds using the injected clock",
+    "Expired get() returns default and removes the entry",
+    "__contains__ returns False for expired entries"
+  ],
+  "acceptance_criteria": [
+    "LRU eviction removes the least recently accessed key",
+    "get() keeps a key alive across subsequent insertions",
+    "Expired entries are treated as missing and evicted"
+  ],
+  "max_execution_seconds": 120
+}

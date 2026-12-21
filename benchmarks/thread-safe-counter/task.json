@@ -1,0 +1,19 @@
+{
+  "id": "thread-safe-counter",
+  "name": "Thread-safe counter with validation",
+  "category": "Concurrency",
+  "difficulty": "medium",
+  "description": "Implement a thread-safe Counter supporting positive increment/decrement amounts, a value property, and reset.",
+  "requirements": [
+    "increment(amount=1) and decrement(amount=1) return the updated value",
+    "Raise ValueError when amount is zero or negative",
+    "Protect all reads and writes with a threading lock",
+    "Expose current count via the value property and reset(value=0)"
+  ],
+  "acceptance_criteria": [
+    "increment() and decrement() apply the requested positive amount",
+    "Concurrent increments from many threads produce the exact expected total",
+    "Zero or negative amounts raise ValueError"
+  ],
+  "max_execution_seconds": 120
+}

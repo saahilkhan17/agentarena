@@ -1,0 +1,21 @@
+{
+  "id": "upload-validation",
+  "name": "Secure file upload validation",
+  "category": "Security improvements",
+  "difficulty": "medium",
+  "description": "Implement validate_upload() to enforce safe filenames, allowed extensions, dangerous double-extension checks, file size bounds, and content-type consistency.",
+  "requirements": [
+    "Allow only png, jpg, jpeg, gif, pdf, txt extensions (case-insensitive)",
+    "Reject empty filenames, path separators, '..', missing/disallowed extensions",
+    "Reject dangerous double extensions such as shell.php.png or file.exe.txt",
+    "Reject size_bytes <= 0 or size_bytes > max_bytes",
+    "Validate content_type against the extension map when provided (allow charset suffix)",
+    "Return (True, '') on success or (False, non-empty reason) on rejection"
+  ],
+  "acceptance_criteria": [
+    "Path traversal and separator characters are rejected",
+    "Dangerous double extensions are rejected",
+    "Mismatched content types and invalid sizes are rejected"
+  ],
+  "max_execution_seconds": 120
+}

@@ -1,0 +1,20 @@
+{
+  "id": "retry-backoff",
+  "name": "Retry with exponential backoff",
+  "category": "Reliability",
+  "difficulty": "easy",
+  "description": "Implement retry() to re-invoke a callable with capped exponential backoff delays and selective exception handling.",
+  "requirements": [
+    "Retry fn() up to max_attempts times until it succeeds",
+    "Wait min(base_delay * 2**(n - 1), max_delay) before attempt n + 1",
+    "Re-raise the last exception after exhausting max_attempts",
+    "Propagate exceptions not in retry_on immediately without sleeping",
+    "Raise ValueError if max_attempts < 1"
+  ],
+  "acceptance_criteria": [
+    "Transient failures are retried until success",
+    "Backoff delays grow exponentially and respect max_delay",
+    "Exhausted retries re-raise the last exception and non-matching exceptions fail fast"
+  ],
+  "max_execution_seconds": 120
+}

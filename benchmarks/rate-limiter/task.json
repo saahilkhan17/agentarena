@@ -1,0 +1,19 @@
+{
+  "id": "rate-limiter",
+  "name": "Per-key fixed-window rate limiter",
+  "category": "API design",
+  "difficulty": "medium",
+  "description": "Implement FixedWindowRateLimiter with isolated per-key counters and time-based window resets.",
+  "requirements": [
+    "Track request counts independently per key",
+    "Reset each key's window after window_seconds from its first request",
+    "remaining() returns non-negative remaining quota for the key",
+    "reset(key=None) clears a single key or all keys"
+  ],
+  "acceptance_criteria": [
+    "Requests for different keys do not affect each other",
+    "Quota resets once window_seconds has elapsed",
+    "remaining() never returns a negative integer"
+  ],
+  "max_execution_seconds": 120
+}

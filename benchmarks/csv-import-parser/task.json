@@ -1,0 +1,21 @@
+{
+  "id": "csv-import-parser",
+  "name": "Parse CSV imports cleanly",
+  "category": "Data processing",
+  "difficulty": "easy",
+  "description": "Implement parse_csv(text) returning a list of dicts with proper quote handling, whitespace trimming, blank-row skipping, and duplicate header validation.",
+  "requirements": [
+    "Support quoted fields containing commas and escaped double-quotes",
+    "Strip whitespace from headers and field values",
+    "Skip fully blank rows",
+    "Fill missing trailing fields with empty string and ignore extra fields",
+    "Raise ValueError on duplicate header names",
+    "Return [] for empty, whitespace-only, or header-only input"
+  ],
+  "acceptance_criteria": [
+    "Quoted commas and escaped quotes are parsed accurately",
+    "Duplicate header names raise ValueError",
+    "Blank rows, missing trailing fields, and extra fields are handled properly"
+  ],
+  "max_execution_seconds": 120
+}

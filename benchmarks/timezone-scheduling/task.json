@@ -1,0 +1,18 @@
+{
+  "id": "timezone-scheduling",
+  "name": "Timezone conversion and business days",
+  "category": "Date and time",
+  "difficulty": "medium",
+  "description": "Implement to_timezone() using zoneinfo and next_business_day() skipping weekends and optional holidays.",
+  "requirements": [
+    "to_timezone converts ISO datetimes with offsets or Z to the target IANA timezone",
+    "Naive ISO datetimes are treated as UTC before conversion",
+    "next_business_day skips Saturdays, Sundays, and provided holiday ISO date strings"
+  ],
+  "acceptance_criteria": [
+    "UTC and offset timestamps convert accurately including DST rules",
+    "Naive timestamps are interpreted as UTC",
+    "Weekends and holiday dates are skipped when computing the next business day"
+  ],
+  "max_execution_seconds": 120
+}
