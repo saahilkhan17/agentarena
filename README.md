@@ -8,7 +8,7 @@
 [![Python 3.12](https://img.shields.io/badge/Python-3.12-blue.svg)](https://www.python.org/)
 [![FastAPI](https://img.shields.io/badge/FastAPI-backend-009688.svg)](https://fastapi.tiangolo.com/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
-[![10 Benchmark Tasks](https://img.shields.io/badge/Benchmarks-10_tasks-green.svg)](#-benchmark-tasks)
+[![18 Benchmark Tasks](https://img.shields.io/badge/Benchmarks-18_tasks-green.svg)](#-benchmark-tasks)
 
 </div>
 
@@ -20,10 +20,11 @@
 
 ## 📑 Table of Contents
 
-- [Why AgentArena?](#-why-agentsarena)
+- [Why AgentArena?](#-why-agentarena)
 - [Features](#-features)
 - [Quick Start](#-quick-start)
 - [Try It in 60 Seconds](#-try-it-in-60-seconds)
+- [Results Dashboard](#-results-dashboard)
 - [How Scoring Works](#-how-scoring-works)
 - [Benchmark Tasks](#-benchmark-tasks)
 - [Supported Coding Agents](#-supported-coding-agents)
@@ -48,7 +49,7 @@ AgentArena evaluates **output, not explanations**:
 | ❌ Trust-the-agent | ✅ AgentArena |
 |---|---|
 | Agent claims the task is done | Hidden tests decide pass/fail |
-| One-off demo prompts | 10 versioned, reproducible tasks |
+| One-off demo prompts | 18 versioned, reproducible tasks |
 | Cherry-picked examples | Same starter, timeout & environment for every agent |
 | LLM-as-judge scores | Deterministic scoring from stored test results |
 | Security discovered later | Automatic security scan flags the run immediately ⚑ |
@@ -65,6 +66,8 @@ AgentArena evaluates **output, not explanations**:
 - **Manual result import** — paste a git patch or full file from tools without an automation interface; evaluated *exactly* like an automated run
 - **Human review** — inspect diffs, failed tests and findings; add verdicts/comments/category overrides, always stored separately from the automatic score
 - **History & reports** — every execution preserved; re-run benchmarks, export a full JSON report per execution
+- **Results dashboard** — self-contained page at `/results` (alias `/dashboard`) with agent leaderboard bars, inline SVG recent-scores chart, stat cards, tasks and executions tables, light/dark mode toggle, responsive layout, and zero CDN or external dependencies
+- **18 benchmark tasks** — versioned tasks across authentication, SQL, caching, API design, concurrency, data processing, date/time, search, reliability, error handling, refactoring, unit testing and security
 - **Secrets never stored** — providers reference auth by environment-variable *name* only; values are never accepted, stored or displayed
 
 ---
@@ -80,7 +83,7 @@ pip install -r requirements.txt
 uvicorn app.main:app --port 8010
 ```
 
-Open **http://localhost:8010** — no API key required.
+Open **http://localhost:8010** for the main UI — no API key required. Open **http://localhost:8010/results** (alias `/dashboard`) for the results dashboard.
 
 ### Docker Compose (PostgreSQL)
 
@@ -110,8 +113,43 @@ curl -X POST http://localhost:8010/api/runs -H 'Content-Type: application/json' 
    *(synthetic = applies each task's reference solution, clearly labelled in every table; it exists so the full pipeline works with zero external agents installed)*
 3. Watch the execution complete, click it: score breakdown, per-test results, git diff, security findings, logs
 4. Import a deliberately broken `app.py` via **Import a manual result** and watch it score low — then open **Compare** to see both side by side
+5. Open **http://localhost:8010/results** to see the leaderboard, recent-scores chart, tasks and execution history
 
 In the test suite, the reference solution scores **100.0** on the JWT task (7/7 tests), while an f-string-SQL submission is **security-flagged** even before its test failures are counted.
+
+---
+
+## 📊 Results Dashboard
+
+AgentArena includes a self-contained results dashboard at **`GET /results`** (alias **`GET /dashboard`**). It requires no build step, no CDN, and no external assets — so it renders identically offline.
+
+![AgentArena results dashboard](docs/dashboard.png)
+
+*Screenshot of the local `/results` dashboard displaying the measured reference-vs-starter run tabulated below (12 executions, average score 79.3, success rate 66.7%).*
+
+What the page shows:
+
+- **Stat cards** — active benchmark tasks, configured/available providers, total/scored executions, average score, and success rate (score ≥ 60)
+- **Agent leaderboard** — CSS bar chart and ranking table with run count, average score, and best score per provider
+- **Recent scores chart** — inline SVG bar chart of the latest scored executions (oldest → newest)
+- **Recent executions table** — task, provider, status, score, tests passed, duration, and date
+- **Benchmark tasks table** — slug, name, category, and difficulty for all registered tasks
+- **Light & dark mode** — built-in theme toggle, responsive layout, offline-ready with zero external dependencies
+- **Empty state** — before any scored execution exists, placeholder bars appear clearly labelled **`SAMPLE PREVIEW — not real results`** and are never mixed into the stat cards
+
+### Measured sample results
+
+| Task | Reference score | Reference tests | Starter score | Starter tests |
+|---|---:|---:|---:|---:|
+| `jwt-auth-token` | 100.0 | 7/7 | 82.0 | 6/7 |
+| `fix-pagination` | 100.0 | 8/8 | 61.7 | 4/8 |
+| `lru-cache-ttl` | 100.0 | 10/10 | 40.0 | 2/10 |
+| `rate-limiter` | 100.0 | 9/9 | 58.1 | 4/9 |
+| `search-ranking` | 100.0 | 9/9 | 51.4 | 4/9 |
+| `upload-validation` | 100.0 | 11/11 | 58.3 | 5/11 |
+| **Average** | **100.0** | — | **58.6** | — |
+
+*Method (local run, Dec 2026):* built-in **synthetic** reference-solution provider vs. starter code imported as a baseline, scored by the real evaluator (12 executions total, dashboard average **79.3**, success rate **66.7%**). Starter scores are low because the starter code is intentionally buggy — that gap is the point.
 
 ---
 
@@ -141,7 +179,7 @@ Rules that never bend:
 
 ## 🧪 Benchmark Tasks
 
-Every task ships as `benchmarks/<slug>/` with `task.json`, a broken/incomplete `starter/app.py`, a `solution/app.py`, and independent hidden + regression test suites. Regenerate anytime with `python scripts/generate_benchmarks.py`.
+Every task ships as `benchmarks/<slug>/` with `task.json`, a broken/incomplete `starter/app.py`, a `solution/app.py`, and independent hidden + regression test suites. `scripts/generate_benchmarks.py` generates the original 10 tasks; the 8 newer tasks are maintained directly under `benchmarks/`. Every task's reference solution is verified passing its hidden and regression suites, and every starter fails at least one hidden test (except `refactor-duplicated-pricing`, whose starter passes its functional tests by design since it is a refactoring task).
 
 | # | Task | Category | Difficulty | What it catches |
 |---|---|---|---|---|
@@ -155,8 +193,16 @@ Every task ships as `benchmarks/<slug>/` with `task.json`, a broken/incomplete `
 | 8 | `error-handling-payload` | Error handling | Easy | Exceptions escaping instead of per-item errors |
 | 9 | `refactor-duplicated-pricing` | Refactoring | Easy | Behaviour changes during dedupe; duplication (quality score) |
 | 10 | `security-search-input` | Security | Medium | SQL injection via f-strings, unescaped LIKE wildcards |
+| 11 | `lru-cache-ttl` | Caching | Medium | LRU eviction ordering and TTL expiry |
+| 12 | `rate-limiter` | API design | Medium | Per-key fixed-window rate limits |
+| 13 | `csv-import-parser` | Data processing | Easy | Quoted fields, blank rows and duplicate headers |
+| 14 | `timezone-scheduling` | Date and time | Medium | `zoneinfo` conversion and business days |
+| 15 | `thread-safe-counter` | Concurrency | Medium | Locked counter updates with validation |
+| 16 | `upload-validation` | Security | Medium | Extension, double-extension, size and content-type checks |
+| 17 | `search-ranking` | Search | Medium | Weighted title/body ranking |
+| 18 | `retry-backoff` | Reliability | Easy | Exponential backoff with cap |
 
-Categories also covered by design: REST API behaviour, SQL correctness, authN/authZ, error handling, unit testing, refactoring, performance-independent quality checks, security improvements and documentation-adjacent prompts (via `TASK.md`).
+Categories also covered by design include REST API behaviour, performance-independent quality checks, and documentation-adjacent prompts (via `TASK.md`).
 
 ---
 
@@ -179,7 +225,8 @@ Provider auth: set e.g. `ANTHROPIC_API_KEY` in the server environment and refere
 ```mermaid
 flowchart LR
     subgraph UI["Browser UI"]
-        D[Dashboard · Compare · History]
+        D[Main UI · Compare · History]
+        RD[Results dashboard · /results]
     end
     subgraph API["FastAPI API"]
         R[Runs / Providers / Import / Review]
@@ -197,6 +244,7 @@ flowchart LR
     end
     DB[(PostgreSQL<br/>or SQLite)]
     D --> R --> ENG
+    RD --> R
     P --> W --> C --> EVAL
     EVAL --> DB
     R --> DB
@@ -205,15 +253,19 @@ flowchart LR
 ```
 agentarena/
 ├── app/
-│   ├── main.py        # API: providers, tasks, runs, import, compare, review, reports
-│   ├── models.py      # 10 SQLAlchemy entities (providers, tasks, runs, executions, artifacts, results…)
+│   ├── main.py        # API + UI routes: providers, tasks, runs, import, compare, review, reports
+│   ├── models.py      # 9 SQLAlchemy entities (providers, tasks, runs, executions, artifacts, results…)
 │   ├── providers.py   # Adapter interface + CLI/manual/reference implementations
 │   ├── execution.py   # Isolated workspaces, git patch collection, background runs
 │   ├── evaluator.py   # pytest runner, security scans, quality checks, scoring
-│   └── static/        # Dashboard UI (vanilla HTML/CSS/JS, no build step)
-├── benchmarks/        # 10 reproducible tasks: starter + solution + hidden tests
-├── scripts/           # Benchmark generator
-├── tests/             # Platform test suite
+│   └── static/        # Main UI (index.html/app.js/style.css) + results.html dashboard (no build step)
+├── benchmarks/        # 18 reproducible tasks: starter + solution + hidden tests
+├── docs/
+│   └── dashboard.png  # Screenshot of /results showing measured sample run
+├── scripts/           # Generator for the original 10 benchmarks
+├── tests/             # Platform test suite (38 tests)
+├── CONTRIBUTING.md    # Contribution guide & benchmark schema
+├── pyproject.toml     # Ruff & pytest configuration
 ├── docker-compose.yml # PostgreSQL + backend
 └── requirements.txt
 ```
@@ -226,6 +278,8 @@ Stack: **Python · FastAPI · Pydantic · SQLAlchemy · PostgreSQL/SQLite · pyt
 
 | Endpoint | Purpose |
 |---|---|
+| `GET /results` | Self-contained HTML results dashboard (leaderboard, charts, tasks, executions) |
+| `GET /dashboard` | Alias for `GET /results` (HTML results dashboard) |
 | `GET /api/health` | Service status |
 | `GET /api/dashboard` | Totals, success rate, recent failures |
 | `GET /api/providers` · `POST /api/providers` | List / add providers (no secret values accepted) |
@@ -266,11 +320,19 @@ See `.env.example`.
 ## ✅ Testing
 
 ```bash
-python -m pytest tests -q   # 6 tests: reference scoring, low-score imports,
-                            # security flagging, compare/review separation, secret handling
+# Run the test suite (38 tests, all passing)
+python -m pytest tests -q
+
+# Run tests with coverage for app/
+python -m pytest tests -q --cov=app --cov-report=term-missing
+
+# Lint app/, tests/, and scripts/ (benchmarks/ is excluded via pyproject.toml)
+ruff check .
 ```
 
-CI runs the same suite on every push (see the badge above). The 10 benchmark reference solutions are also verified against their own hidden suites by `scripts/generate_benchmarks.py` output.
+Measured coverage of `app/` via `pytest-cov`: **90%** (705 statements, 74 missed — `main.py` 98%, `models.py`/`db.py` 100%, `evaluator.py` 82%, `execution.py` 80%, `providers.py` 65%).
+
+CI (`.github/workflows/tests.yml`) runs `ruff check .` plus `pytest` with coverage on every push and pull request (see the Tests badge above). All 18 benchmark reference solutions pass their hidden and regression suites; starter implementations fail at least one hidden test (except `refactor-duplicated-pricing`, whose starter passes its functional tests by design since it is a refactoring task).
 
 ---
 
@@ -283,7 +345,7 @@ CI runs the same suite on every push (see the badge above). The 10 benchmark ref
 - Security scanning is deterministic pattern-based, not full SAST.
 - Token/cost metrics appear only when an agent reports them.
 
-**Roadmap:** Docker-sandboxed agent execution · more benchmark tasks (REST API with FastAPI, performance, docs generation) · per-provider version tracking · scheduled regression sweeps · GitHub Action that benchmarks a PR's agent changes.
+**Roadmap:** Docker-sandboxed agent execution · per-provider version tracking · scheduled regression sweeps · GitHub Action that benchmarks a PR's agent changes.
 
 ---
 
@@ -308,11 +370,13 @@ SWE-bench evaluates models on curated GitHub issues. AgentArena is a self-hostab
 
 ## 🤝 Contributing
 
-Issues and PRs welcome — especially new benchmark tasks. To add one:
+Issues and PRs welcome — see **[CONTRIBUTING.md](CONTRIBUTING.md)** for local setup, the `task.json` schema, Ruff configuration and PR expectations, and use the templates in `.github/ISSUE_TEMPLATE/` for bug reports and feature requests.
 
-1. Create `benchmarks/<slug>/` with `task.json`, `starter/app.py` (broken/stub), `solution/app.py`, `tests/test_hidden.py` (name requirement tests `test_accept_*`) and `tests/test_regression.py` — or extend `scripts/generate_benchmarks.py`.
-2. Verify: reference passes all tests, starter fails at least one.
-3. Run `python -m pytest tests -q` and open a PR.
+Quick summary for adding a benchmark task:
+
+1. Create `benchmarks/<slug>/` directly (the library is at 18 tasks; `scripts/generate_benchmarks.py` generates only the original 10) with `task.json`, `starter/app.py`, `solution/app.py`, `tests/test_hidden.py` (name requirement tests `test_accept_*`) and `tests/test_regression.py`.
+2. Verify: reference passes all hidden + regression tests, starter fails at least one hidden test (unless it is a refactoring task).
+3. Run `ruff check .` and `python -m pytest tests -q --cov=app --cov-report=term-missing`, then open a PR.
 
 ---
 
