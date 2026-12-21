@@ -2,7 +2,6 @@
 then evaluation in a fresh copy with hidden tests injected."""
 import shutil
 import subprocess
-import time
 from pathlib import Path
 
 from . import evaluator, models, providers

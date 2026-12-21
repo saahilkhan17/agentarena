@@ -1,4 +1,8 @@
-"""Generate the 10 reproducible benchmark tasks under benchmarks/.
+"""Generate the original 10 reproducible benchmark tasks under benchmarks/.
+
+Eight additional tasks are maintained directly under benchmarks/ (18 total).
+This script only creates/overwrites the 10 task directories defined here and
+does not delete other directories under benchmarks/.
 
 Each task: task.json, starter/app.py (incomplete/buggy), solution/app.py
 (reference, for the synthetic reference provider + manual demos),

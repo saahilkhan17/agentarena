@@ -128,7 +128,7 @@ def quality_checks(eval_dir: Path):
     if ruff and compile_ok:
         proc = subprocess.run([ruff, "check", "--output-format", "concise", "."],
                               cwd=str(eval_dir), capture_output=True, text=True, timeout=60)
-        n = len([l for l in (proc.stdout or "").splitlines() if l.strip()])
+        n = len([line for line in (proc.stdout or "").splitlines() if line.strip()])
         details["ruff"] = {"available": True, "findings": n, "sample": (proc.stdout or "")[:1500]}
         score -= min(8, n)
     else:

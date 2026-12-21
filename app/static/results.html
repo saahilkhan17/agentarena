@@ -1,0 +1,1110 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Results Dashboard — AgentArena</title>
+<meta name="description" content="Benchmark scores, agent leaderboard, task catalogue, and execution history for AgentArena.">
+<script>
+(function () {
+  try {
+    var saved = localStorage.getItem("agentarena-theme");
+    if (saved === "light" || saved === "dark") {
+      document.documentElement.setAttribute("data-theme", saved);
+    }
+  } catch (e) {}
+})();
+</script>
+<style>
+  :root {
+    --bg: #f7f6f3;
+    --surface: #ffffff;
+    --surface-subtle: #f1f0ec;
+    --ink: #161614;
+    --ink-2: #3f3e3a;
+    --ink-muted: #66645e;
+    --line: #e4e2dc;
+    --line-strong: #cfccc4;
+    --accent: #1d4ed8;
+    --accent-soft: rgba(29, 78, 216, 0.09);
+    --green: #18794e;
+    --green-soft: rgba(24, 121, 78, 0.11);
+    --amber: #a15c07;
+    --amber-soft: rgba(161, 92, 7, 0.12);
+    --red: #b42318;
+    --red-soft: rgba(180, 35, 24, 0.10);
+    --grid: #ebe9e3;
+    --shadow: 0 1px 2px rgba(22, 22, 20, 0.04), 0 4px 16px rgba(22, 22, 20, 0.03);
+    --radius: 14px;
+    --radius-sm: 9px;
+    color-scheme: light;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #10100f;
+      --surface: #181817;
+      --surface-subtle: #20201e;
+      --ink: #ecebe7;
+      --ink-2: #cbc9c3;
+      --ink-muted: #9a9891;
+      --line: #2a2927;
+      --line-strong: #3d3b38;
+      --accent: #60a5fa;
+      --accent-soft: rgba(96, 165, 250, 0.14);
+      --green: #4cc38a;
+      --green-soft: rgba(76, 195, 138, 0.14);
+      --amber: #ebb34b;
+      --amber-soft: rgba(235, 179, 75, 0.14);
+      --red: #f57367;
+      --red-soft: rgba(245, 115, 103, 0.14);
+      --grid: #242321;
+      --shadow: 0 1px 2px rgba(0, 0, 0, 0.25), 0 6px 20px rgba(0, 0, 0, 0.2);
+      color-scheme: dark;
+    }
+  }
+
+  :root[data-theme="dark"] {
+    --bg: #10100f;
+    --surface: #181817;
+    --surface-subtle: #20201e;
+    --ink: #ecebe7;
+    --ink-2: #cbc9c3;
+    --ink-muted: #9a9891;
+    --line: #2a2927;
+    --line-strong: #3d3b38;
+    --accent: #60a5fa;
+    --accent-soft: rgba(96, 165, 250, 0.14);
+    --green: #4cc38a;
+    --green-soft: rgba(76, 195, 138, 0.14);
+    --amber: #ebb34b;
+    --amber-soft: rgba(235, 179, 75, 0.14);
+    --red: #f57367;
+    --red-soft: rgba(245, 115, 103, 0.14);
+    --grid: #242321;
+    --shadow: 0 1px 2px rgba(0, 0, 0, 0.25), 0 6px 20px rgba(0, 0, 0, 0.2);
+    color-scheme: dark;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    background: var(--bg);
+    color: var(--ink);
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
+    font-size: 14.5px;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+    min-height: 100vh;
+  }
+
+  .mono {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .skip-link {
+    position: absolute;
+    left: -9999px;
+    top: 0;
+    background: var(--ink);
+    color: var(--bg);
+    padding: 10px 16px;
+    border-radius: 0 0 8px 0;
+    font-weight: 600;
+    text-decoration: none;
+    z-index: 100;
+  }
+  .skip-link:focus { left: 0; }
+
+  :focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+
+  .wrap {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 0 20px;
+  }
+
+  /* Header */
+  .site-header {
+    background: var(--surface);
+    border-bottom: 1px solid var(--line);
+    position: sticky;
+    top: 0;
+    z-index: 20;
+  }
+  .header-inner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 16px 0;
+    flex-wrap: wrap;
+  }
+  .brand-group {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-width: 0;
+  }
+  .brand-mark {
+    width: 36px;
+    height: 36px;
+    flex: none;
+    padding: 6px;
+    border-radius: 10px;
+    background: var(--surface-subtle);
+    border: 1px solid var(--line);
+    color: var(--ink);
+  }
+  .brand-group h1 {
+    margin: 0;
+    font-size: 20px;
+    font-weight: 650;
+    letter-spacing: -0.02em;
+    line-height: 1.2;
+  }
+  .brand-group p {
+    margin: 2px 0 0;
+    font-size: 13px;
+    color: var(--ink-muted);
+  }
+
+  .header-nav {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .nav-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 13px;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--line-strong);
+    background: var(--surface);
+    color: var(--ink);
+    font-size: 13.5px;
+    font-weight: 500;
+    text-decoration: none;
+    cursor: pointer;
+    transition: background-color 140ms ease, border-color 140ms ease, transform 120ms ease;
+    font-family: inherit;
+  }
+  .nav-btn:hover {
+    background: var(--surface-subtle);
+  }
+  .nav-btn:active {
+    transform: scale(0.98);
+  }
+  .nav-btn.primary-link {
+    background: var(--ink);
+    color: var(--surface);
+    border-color: var(--ink);
+  }
+  .nav-btn.primary-link:hover {
+    opacity: 0.88;
+  }
+
+  /* Main */
+  main {
+    padding: 24px 0 56px;
+  }
+
+  .status-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 16px;
+    flex-wrap: wrap;
+  }
+  .updated-label {
+    font-size: 12.5px;
+    color: var(--ink-muted);
+  }
+
+  /* Error banner */
+  .error-banner {
+    background: var(--red-soft);
+    border: 1px solid color-mix(in srgb, var(--red) 40%, transparent);
+    color: var(--red);
+    border-radius: var(--radius);
+    padding: 14px 16px;
+    margin-bottom: 18px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+  .error-banner strong { font-weight: 650; }
+  .error-banner p { margin: 2px 0 0; font-size: 13px; color: var(--ink); }
+
+  /* Loading state */
+  .loading-panel {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 40px 20px;
+    text-align: center;
+    margin-bottom: 20px;
+    box-shadow: var(--shadow);
+  }
+  .spinner {
+    width: 28px;
+    height: 28px;
+    margin: 0 auto 12px;
+    border-radius: 50%;
+    border: 3px solid var(--line-strong);
+    border-top-color: var(--ink);
+    animation: spin 0.8s linear infinite;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* Stat cards */
+  .stats-grid {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 12px;
+    margin-bottom: 18px;
+  }
+  .stat-card {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 16px 18px;
+    box-shadow: var(--shadow);
+  }
+  .stat-label {
+    font-size: 12.5px;
+    color: var(--ink-muted);
+    font-weight: 500;
+  }
+  .stat-value {
+    margin-top: 6px;
+    font-size: 28px;
+    font-weight: 650;
+    letter-spacing: -0.025em;
+    line-height: 1.1;
+  }
+  .stat-sub {
+    margin-top: 5px;
+    font-size: 12px;
+    color: var(--ink-muted);
+  }
+
+  /* Cards & layout */
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 20px;
+    margin-bottom: 18px;
+    box-shadow: var(--shadow);
+  }
+  .card-header {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 14px;
+    flex-wrap: wrap;
+  }
+  .card-header h2 {
+    margin: 0;
+    font-size: 16.5px;
+    font-weight: 650;
+    letter-spacing: -0.015em;
+  }
+  .card-header .subtitle {
+    margin: 0;
+    font-size: 12.5px;
+    color: var(--ink-muted);
+  }
+
+  .split-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+    gap: 18px;
+    margin-bottom: 18px;
+  }
+  .split-grid .card { margin-bottom: 0; }
+
+  /* Sample preview empty state */
+  .sample-banner {
+    background: var(--surface);
+    border: 2px dashed var(--line-strong);
+    border-radius: var(--radius);
+    padding: 20px;
+    margin-bottom: 18px;
+  }
+  .sample-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: var(--amber-soft);
+    color: var(--amber);
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.03em;
+    text-transform: uppercase;
+    margin-bottom: 10px;
+  }
+  .sample-banner h2 {
+    margin: 0 0 6px;
+    font-size: 17px;
+    font-weight: 650;
+  }
+  .sample-banner p {
+    margin: 0 0 14px;
+    color: var(--ink-2);
+    font-size: 13.5px;
+  }
+  .sample-bars {
+    opacity: 0.78;
+    padding: 14px;
+    border-radius: 10px;
+    background: var(--surface-subtle);
+    border: 1px solid var(--line);
+    margin-bottom: 16px;
+  }
+  .how-to {
+    background: var(--surface-subtle);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 12px 14px;
+    font-size: 13px;
+    color: var(--ink-2);
+  }
+  .how-to code {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    font-size: 12px;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    padding: 1px 5px;
+    border-radius: 5px;
+  }
+  .how-to pre {
+    margin: 8px 0 0;
+    padding: 10px 12px;
+    border-radius: 8px;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    overflow-x: auto;
+    font-size: 12px;
+    line-height: 1.5;
+  }
+
+  /* Horizontal bar chart */
+  .bar-chart {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .bar-item {
+    display: grid;
+    grid-template-columns: minmax(110px, 190px) 1fr 56px;
+    gap: 12px;
+    align-items: center;
+  }
+  .bar-name {
+    font-size: 13.5px;
+    font-weight: 500;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .bar-track {
+    height: 14px;
+    border-radius: 999px;
+    background: var(--surface-subtle);
+    border: 1px solid var(--line);
+    overflow: hidden;
+  }
+  .bar-fill {
+    height: 100%;
+    border-radius: 999px;
+    transition: width 320ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .bar-fill.band-high { background: var(--green); }
+  .bar-fill.band-mid { background: var(--amber); }
+  .bar-fill.band-low { background: var(--red); }
+  .bar-num {
+    text-align: right;
+    font-size: 13px;
+    font-weight: 600;
+  }
+
+  .legend-row {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    flex-wrap: wrap;
+    font-size: 12px;
+    color: var(--ink-muted);
+    margin-top: 12px;
+  }
+  .legend-dot {
+    display: inline-block;
+    width: 9px;
+    height: 9px;
+    border-radius: 3px;
+    margin-right: 5px;
+    vertical-align: -1px;
+  }
+
+  /* SVG chart */
+  .svg-scroll {
+    overflow-x: auto;
+    padding-bottom: 4px;
+  }
+  .scores-svg {
+    display: block;
+    width: 100%;
+    min-width: 440px;
+    height: auto;
+  }
+
+  /* Tables */
+  .table-scroll {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    margin: 0 -4px;
+    padding: 0 4px;
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13.5px;
+  }
+  th {
+    text-align: left;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--ink-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+    padding: 10px 10px;
+    border-bottom: 1px solid var(--line-strong);
+    white-space: nowrap;
+  }
+  td {
+    padding: 11px 10px;
+    border-bottom: 1px solid var(--line);
+    vertical-align: middle;
+  }
+  tbody tr:last-child td { border-bottom: 0; }
+  tbody tr:hover { background: var(--surface-subtle); }
+  .num-col { text-align: right; white-space: nowrap; }
+  .task-cell-title { font-weight: 500; }
+  .task-cell-slug { font-size: 12px; color: var(--ink-muted); }
+
+  /* Badges */
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 3px 9px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+  .badge.green { background: var(--green-soft); color: var(--green); }
+  .badge.amber { background: var(--amber-soft); color: var(--amber); }
+  .badge.red { background: var(--red-soft); color: var(--red); }
+  .badge.neutral { background: var(--surface-subtle); color: var(--ink-2); border: 1px solid var(--line); }
+
+  .score-text.band-high { color: var(--green); font-weight: 650; }
+  .score-text.band-mid { color: var(--amber); font-weight: 650; }
+  .score-text.band-low { color: var(--red); font-weight: 650; }
+
+  .empty-note {
+    padding: 20px 12px;
+    text-align: center;
+    color: var(--ink-muted);
+    font-size: 13.5px;
+  }
+
+  /* Footer */
+  .site-footer {
+    border-top: 1px solid var(--line);
+    padding: 20px 0 32px;
+    color: var(--ink-muted);
+    font-size: 12.5px;
+  }
+  .footer-inner {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+
+  [hidden] { display: none !important; }
+
+  @media (max-width: 960px) {
+    .stats-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .split-grid { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 640px) {
+    .wrap { padding: 0 14px; }
+    .stats-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .stat-value { font-size: 24px; }
+    .bar-item { grid-template-columns: 100px 1fr 48px; gap: 8px; }
+    .card { padding: 15px; }
+    .brand-group h1 { font-size: 18px; }
+  }
+  @media (max-width: 400px) {
+    .stats-grid { grid-template-columns: 1fr; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation-duration: 0.01ms !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+</style>
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to dashboard content</a>
+
+<header class="site-header">
+  <div class="wrap header-inner">
+    <div class="brand-group">
+      <svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true">
+        <path d="M9 4v24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>
+        <path d="M9 20c8 0 14-3 14-9" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>
+        <circle cx="9" cy="8" r="3" fill="currentColor"/>
+        <circle cx="23" cy="8" r="3" fill="none" stroke="currentColor" stroke-width="2.2"/>
+        <circle cx="9" cy="24" r="3" fill="currentColor"/>
+      </svg>
+      <div>
+        <h1>AgentArena Results Dashboard</h1>
+        <p>Live benchmark leaderboard, recent scores, tasks, and execution history</p>
+      </div>
+    </div>
+
+    <nav class="header-nav" aria-label="Dashboard navigation">
+      <a class="nav-btn primary-link" href="/">Main App</a>
+      <a class="nav-btn" href="/docs">API Docs</a>
+      <button type="button" class="nav-btn" id="refreshBtn" aria-label="Refresh dashboard data">Refresh</button>
+      <button type="button" class="nav-btn" id="themeToggle" aria-label="Toggle light or dark theme" aria-pressed="false">Theme</button>
+    </nav>
+  </div>
+</header>
+
+<main id="main" class="wrap">
+  <div class="status-row">
+    <span class="updated-label" id="lastUpdated" aria-live="polite">Loading live benchmark data…</span>
+    <span class="updated-label">Offline-ready · No external dependencies</span>
+  </div>
+
+  <div class="error-banner" id="errorBanner" role="alert" hidden>
+    <div>
+      <strong>Could not load dashboard data</strong>
+      <p id="errorText">An error occurred while fetching from the AgentArena API.</p>
+    </div>
+    <button type="button" class="nav-btn" id="retryBtn">Retry</button>
+  </div>
+
+  <div class="loading-panel" id="loadingState" role="status" aria-live="polite">
+    <div class="spinner" aria-hidden="true"></div>
+    <p style="margin:0;font-weight:500;">Fetching benchmark results…</p>
+    <p style="margin:4px 0 0;color:var(--ink-muted);font-size:13px;">Loading dashboard metrics, tasks, providers, and runs</p>
+  </div>
+
+  <div id="dashboardContent" hidden>
+    <!-- Stat Cards -->
+    <section aria-labelledby="statsHeading">
+      <h2 id="statsHeading" style="position:absolute;left:-9999px;">Key metrics</h2>
+      <div class="stats-grid" id="statsGrid"></div>
+    </section>
+
+    <!-- Empty state / SAMPLE PREVIEW -->
+    <section class="sample-banner" id="samplePreview" aria-labelledby="sampleHeading" hidden>
+      <span class="sample-tag">SAMPLE PREVIEW — not real results</span>
+      <h2 id="sampleHeading">No scored executions recorded yet</h2>
+      <p>The leaderboard bars below are illustrative placeholders showing how real results will appear. None of these sample numbers are included in the stat cards above. Once a scored execution completes, this preview is automatically replaced with real data.</p>
+      <div class="sample-bars" aria-label="Illustrative sample leaderboard preview">
+        <div class="bar-chart">
+          <div class="bar-item">
+            <span class="bar-name">Sample Agent A</span>
+            <div class="bar-track"><div class="bar-fill band-high" style="width:92%"></div></div>
+            <span class="bar-num mono">92.0</span>
+          </div>
+          <div class="bar-item">
+            <span class="bar-name">Sample Agent B</span>
+            <div class="bar-track"><div class="bar-fill band-mid" style="width:74%"></div></div>
+            <span class="bar-num mono">74.0</span>
+          </div>
+          <div class="bar-item">
+            <span class="bar-name">Sample Agent C</span>
+            <div class="bar-track"><div class="bar-fill band-low" style="width:48%"></div></div>
+            <span class="bar-num mono">48.0</span>
+          </div>
+        </div>
+        <div class="legend-row">
+          <span><i class="legend-dot" style="background:var(--green)"></i>≥ 85 Strong</span>
+          <span><i class="legend-dot" style="background:var(--amber)"></i>60–84.9 Passing</span>
+          <span><i class="legend-dot" style="background:var(--red)"></i>&lt; 60 Needs work</span>
+        </div>
+      </div>
+      <div class="how-to">
+        <strong>How to run a benchmark:</strong> Open the <a href="/" style="color:var(--accent);font-weight:500;">Main App</a> → <em>Run &amp; import</em>, pick a task and agent provider (for example the synthetic reference provider), and click <strong>Start run</strong> — or trigger one via the API:
+        <pre><code>curl -X POST http://127.0.0.1:8000/api/runs \
+  -H "Content-Type: application/json" \
+  -d '{"task_slug":"fix-pagination","provider_ids":[1]}'</code></pre>
+      </div>
+    </section>
+
+    <!-- Leaderboard + Recent Scores Chart (real scored data) -->
+    <div id="resultsCharts" hidden>
+      <div class="split-grid">
+        <section class="card" aria-labelledby="leaderboardHeading">
+          <div class="card-header">
+            <h2 id="leaderboardHeading">Agent leaderboard</h2>
+            <p class="subtitle">Aggregated from scored executions in /api/runs</p>
+          </div>
+          <div id="leaderboardBars" class="bar-chart" style="margin-bottom:18px;"></div>
+          <div class="table-scroll">
+            <table>
+              <thead>
+                <tr>
+                  <th scope="col">Rank</th>
+                  <th scope="col">Provider</th>
+                  <th scope="col" class="num-col">Runs</th>
+                  <th scope="col" class="num-col">Avg score</th>
+                  <th scope="col" class="num-col">Best score</th>
+                </tr>
+              </thead>
+              <tbody id="leaderboardTable"></tbody>
+            </table>
+          </div>
+          <div class="legend-row">
+            <span><i class="legend-dot" style="background:var(--green)"></i>≥ 85 Strong</span>
+            <span><i class="legend-dot" style="background:var(--amber)"></i>60–84.9 Passing</span>
+            <span><i class="legend-dot" style="background:var(--red)"></i>&lt; 60 Needs work</span>
+          </div>
+        </section>
+
+        <section class="card" aria-labelledby="recentChartHeading">
+          <div class="card-header">
+            <h2 id="recentChartHeading">Recent scores</h2>
+            <p class="subtitle">Last 12 scored executions (oldest → newest)</p>
+          </div>
+          <div class="svg-scroll" id="recentScoresChart"></div>
+        </section>
+      </div>
+    </div>
+
+    <!-- Recent Executions -->
+    <section class="card" aria-labelledby="execsHeading">
+      <div class="card-header">
+        <h2 id="execsHeading">Recent executions</h2>
+        <p class="subtitle" id="execsSubtitle">Latest runs across all providers</p>
+      </div>
+      <div class="table-scroll">
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">ID</th>
+              <th scope="col">Task</th>
+              <th scope="col">Provider</th>
+              <th scope="col">Status</th>
+              <th scope="col" class="num-col">Score</th>
+              <th scope="col" class="num-col">Tests</th>
+              <th scope="col" class="num-col">Duration</th>
+              <th scope="col">Date</th>
+            </tr>
+          </thead>
+          <tbody id="executionsTable"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Benchmark Tasks -->
+    <section class="card" aria-labelledby="tasksHeading">
+      <div class="card-header">
+        <h2 id="tasksHeading">Benchmark tasks</h2>
+        <p class="subtitle" id="tasksSubtitle">Reproducible task suite</p>
+      </div>
+      <div class="table-scroll">
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">Slug</th>
+              <th scope="col">Name</th>
+              <th scope="col">Category</th>
+              <th scope="col">Difficulty</th>
+            </tr>
+          </thead>
+          <tbody id="tasksTable"></tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap footer-inner">
+    <span>AgentArena · Scores trace directly to stored test, quality, and security results.</span>
+    <span>Routes: <code>/results</code> · <code>/dashboard</code> · <a href="/docs" style="color:var(--accent);">/docs</a></span>
+  </div>
+</footer>
+
+<script>
+"use strict";
+
+function esc(value) {
+  return String(value ?? "").replace(/[&<>"']/g, function (ch) {
+    return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[ch];
+  });
+}
+
+function safeNum(value, fallback) {
+  var n = Number(value);
+  return Number.isFinite(n) ? n : fallback;
+}
+
+function scoreBand(score) {
+  var s = safeNum(score, 0);
+  if (s >= 85) return { cls: "band-high", color: "var(--green)", badge: "green" };
+  if (s >= 60) return { cls: "band-mid", color: "var(--amber)", badge: "amber" };
+  return { cls: "band-low", color: "var(--red)", badge: "red" };
+}
+
+function statusBadge(status, flagged) {
+  if (flagged) return '<span class="badge red">security flagged</span>';
+  var s = String(status || "unknown");
+  var cls = "neutral";
+  if (s === "completed" || s === "imported") cls = "green";
+  else if (s === "running" || s === "queued") cls = "amber";
+  else if (s === "failed" || s === "timeout") cls = "red";
+  return '<span class="badge ' + cls + '">' + esc(s) + "</span>";
+}
+
+function difficultyBadge(diff) {
+  var d = String(diff || "unknown").toLowerCase();
+  var cls = d === "easy" ? "green" : d === "medium" ? "amber" : d === "hard" ? "red" : "neutral";
+  return '<span class="badge ' + cls + '">' + esc(diff || "unknown") + "</span>";
+}
+
+function formatDate(iso) {
+  if (!iso) return "—";
+  var d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return esc(iso);
+  return esc(d.toLocaleString(undefined, {
+    year: "numeric", month: "short", day: "numeric",
+    hour: "2-digit", minute: "2-digit"
+  }));
+}
+
+/* ---------- theme toggle ---------- */
+var THEME_KEY = "agentarena-theme";
+function effectiveTheme() {
+  var attr = document.documentElement.getAttribute("data-theme");
+  if (attr === "light" || attr === "dark") return attr;
+  return window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+}
+
+function updateThemeButton() {
+  var btn = document.getElementById("themeToggle");
+  var cur = effectiveTheme();
+  btn.textContent = cur === "dark" ? "Light mode" : "Dark mode";
+  btn.setAttribute("aria-pressed", cur === "dark" ? "true" : "false");
+  btn.setAttribute("aria-label", cur === "dark" ? "Switch to light mode" : "Switch to dark mode");
+}
+
+document.getElementById("themeToggle").addEventListener("click", function () {
+  var next = effectiveTheme() === "dark" ? "light" : "dark";
+  document.documentElement.setAttribute("data-theme", next);
+  try { localStorage.setItem(THEME_KEY, next); } catch (e) {}
+  updateThemeButton();
+});
+if (window.matchMedia) {
+  var mq = window.matchMedia("(prefers-color-scheme: dark)");
+  if (mq.addEventListener) mq.addEventListener("change", updateThemeButton);
+}
+updateThemeButton();
+
+/* ---------- data fetching ---------- */
+async function readJsonOrThrow(url, res) {
+  if (!res.ok) {
+    throw new Error(url + " returned HTTP " + res.status);
+  }
+  return res.json();
+}
+
+function renderStats(dash, tasks, providers) {
+  var totalTasks = dash.tasks != null ? dash.tasks : tasks.length;
+  var totalProviders = providers.length;
+  var availableProviders = dash.available_agents != null
+    ? dash.available_agents
+    : providers.filter(function (p) { return p.enabled && p.available; }).length;
+  var totalExecs = safeNum(dash.total_executions, 0);
+  var totalEvals = safeNum(dash.total_evaluations, 0);
+  var avgScore = dash.average_score != null ? safeNum(dash.average_score, 0).toFixed(1) : "—";
+  var successRate = dash.success_rate != null ? safeNum(dash.success_rate, 0).toFixed(1) + "%" : "—";
+
+  var cards = [
+    { label: "Benchmark tasks", value: esc(totalTasks), sub: "Active task definitions" },
+    { label: "Agents / providers", value: esc(totalProviders), sub: esc(availableProviders) + " available now" },
+    { label: "Total executions", value: esc(totalExecs), sub: esc(totalEvals) + " scored" },
+    { label: "Average score", value: esc(avgScore), sub: avgScore === "—" ? "No scored runs yet" : "Out of 100" },
+    { label: "Success rate", value: esc(successRate), sub: successRate === "—" ? "No scored runs yet" : "Score ≥ 60" }
+  ];
+
+  document.getElementById("statsGrid").innerHTML = cards.map(function (c) {
+    return (
+      '<div class="stat-card">' +
+      '<div class="stat-label">' + esc(c.label) + "</div>" +
+      '<div class="stat-value mono">' + c.value + "</div>" +
+      '<div class="stat-sub">' + esc(c.sub) + "</div>" +
+      "</div>"
+    );
+  }).join("");
+}
+
+function collectExecutions(runs) {
+  var byId = Object.create(null);
+  var list = [];
+  (Array.isArray(runs) ? runs : []).forEach(function (run) {
+    (Array.isArray(run.executions) ? run.executions : []).forEach(function (ex) {
+      if (ex && ex.id != null && !byId[ex.id]) {
+        byId[ex.id] = true;
+        list.push(ex);
+      }
+    });
+  });
+  list.sort(function (a, b) { return safeNum(b.id, 0) - safeNum(a.id, 0); });
+  return list;
+}
+
+function renderLeaderboard(scoredExecs) {
+  var agg = Object.create(null);
+  scoredExecs.forEach(function (ex) {
+    var name = ex.provider || "Unknown provider";
+    var score = safeNum(ex.score, 0);
+    if (!agg[name]) {
+      agg[name] = { provider: name, count: 0, sum: 0, best: -Infinity };
+    }
+    agg[name].count += 1;
+    agg[name].sum += score;
+    if (score > agg[name].best) agg[name].best = score;
+  });
+
+  var rows = Object.keys(agg).map(function (k) {
+    var item = agg[k];
+    return {
+      provider: item.provider,
+      count: item.count,
+      avg: item.sum / item.count,
+      best: item.best
+    };
+  });
+  rows.sort(function (a, b) {
+    if (b.avg !== a.avg) return b.avg - a.avg;
+    return b.best - a.best;
+  });
+
+  document.getElementById("leaderboardBars").innerHTML = rows.map(function (r) {
+    var band = scoreBand(r.avg);
+    var width = Math.max(0, Math.min(100, r.avg));
+    return (
+      '<div class="bar-item">' +
+      '<span class="bar-name" title="' + esc(r.provider) + '">' + esc(r.provider) + "</span>" +
+      '<div class="bar-track" role="img" aria-label="' + esc(r.provider) + " average score " + r.avg.toFixed(1) + ' out of 100">' +
+      '<div class="bar-fill ' + band.cls + '" style="width:' + width.toFixed(1) + '%"></div>' +
+      "</div>" +
+      '<span class="bar-num mono">' + r.avg.toFixed(1) + "</span>" +
+      "</div>"
+    );
+  }).join("");
+
+  document.getElementById("leaderboardTable").innerHTML = rows.map(function (r, idx) {
+    var avgBand = scoreBand(r.avg);
+    var bestBand = scoreBand(r.best);
+    return (
+      "<tr>" +
+      '<td class="mono">#' + (idx + 1) + "</td>" +
+      "<td>" + esc(r.provider) + "</td>" +
+      '<td class="num-col mono">' + esc(r.count) + "</td>" +
+      '<td class="num-col mono"><span class="score-text ' + avgBand.cls + '">' + r.avg.toFixed(1) + "</span></td>" +
+      '<td class="num-col mono"><span class="score-text ' + bestBand.cls + '">' + r.best.toFixed(1) + "</span></td>" +
+      "</tr>"
+    );
+  }).join("");
+}
+
+function renderRecentScoresSvg(scoredExecs) {
+  var recent = scoredExecs.slice(0, 12).reverse();
+  var width = 560;
+  var height = 250;
+  var padLeft = 36;
+  var padRight = 14;
+  var padTop = 26;
+  var padBottom = 38;
+  var plotW = width - padLeft - padRight;
+  var plotH = height - padTop - padBottom;
+
+  var gridLines = [0, 25, 50, 75, 100].map(function (tick) {
+    var y = padTop + plotH - (tick / 100) * plotH;
+    return (
+      '<line x1="' + padLeft + '" y1="' + y.toFixed(1) + '" x2="' + (width - padRight) + '" y2="' + y.toFixed(1) + '" stroke="var(--grid)" stroke-width="1"/>' +
+      '<text x="' + (padLeft - 7) + '" y="' + (y + 4).toFixed(1) + '" text-anchor="end" font-size="11" fill="var(--ink-muted)" class="mono">' + tick + "</text>"
+    );
+  }).join("");
+
+  var slot = plotW / recent.length;
+  var barW = Math.min(34, Math.max(14, slot * 0.62));
+
+  var bars = recent.map(function (ex, i) {
+    var s = Math.max(0, Math.min(100, safeNum(ex.score, 0)));
+    var band = scoreBand(s);
+    var bh = Math.max(2, (s / 100) * plotH);
+    var x = padLeft + i * slot + (slot - barW) / 2;
+    var y = padTop + plotH - bh;
+    var cx = x + barW / 2;
+    var tip = "#" + ex.id + " · " + (ex.task_name || ex.task_slug || "task") + " · " +
+      (ex.provider || "provider") + " — " + s.toFixed(1) + "/100 (" + (ex.status || "done") + ")";
+    return (
+      "<g>" +
+      "<title>" + esc(tip) + "</title>" +
+      '<rect x="' + x.toFixed(1) + '" y="' + y.toFixed(1) + '" width="' + barW.toFixed(1) + '" height="' + bh.toFixed(1) + '" rx="4" fill="' + band.color + '"/>' +
+      '<text x="' + cx.toFixed(1) + '" y="' + (y - 5).toFixed(1) + '" text-anchor="middle" font-size="10.5" font-weight="600" fill="var(--ink)" class="mono">' + Math.round(s) + "</text>" +
+      '<text x="' + cx.toFixed(1) + '" y="' + (height - 15) + '" text-anchor="middle" font-size="10.5" fill="var(--ink-muted)" class="mono">#' + esc(ex.id) + "</text>" +
+      "</g>"
+    );
+  }).join("");
+
+  document.getElementById("recentScoresChart").innerHTML =
+    '<svg class="scores-svg" viewBox="0 0 ' + width + " " + height + '" role="img" aria-label="Bar chart of the ' + recent.length + ' most recent scored executions">' +
+    gridLines +
+    '<line x1="' + padLeft + '" y1="' + (padTop + plotH) + '" x2="' + (width - padRight) + '" y2="' + (padTop + plotH) + '" stroke="var(--line-strong)" stroke-width="1"/>' +
+    bars +
+    "</svg>";
+}
+
+function renderExecutions(execs) {
+  var tbody = document.getElementById("executionsTable");
+  var sub = document.getElementById("execsSubtitle");
+  sub.textContent = execs.length + (execs.length === 1 ? " execution" : " executions") + " from /api/runs";
+
+  if (!execs.length) {
+    tbody.innerHTML = '<tr><td colspan="8" class="empty-note">No executions recorded yet.</td></tr>';
+    return;
+  }
+
+  tbody.innerHTML = execs.slice(0, 50).map(function (ex) {
+    var scoreHtml = ex.score != null
+      ? '<span class="score-text ' + scoreBand(ex.score).cls + '">' + safeNum(ex.score, 0).toFixed(1) + "</span>"
+      : '<span style="color:var(--ink-muted);">—</span>';
+    var testsText = ex.tests_total > 0
+      ? esc(ex.tests_passed) + "/" + esc(ex.tests_total)
+      : "—";
+    var durText = ex.duration_seconds != null
+      ? safeNum(ex.duration_seconds, 0).toFixed(2) + "s"
+      : "—";
+    return (
+      "<tr>" +
+      '<td class="mono">#' + esc(ex.id) + "</td>" +
+      '<td><div class="task-cell-title">' + esc(ex.task_name || ex.task_slug || "—") + '</div><div class="task-cell-slug mono">' + esc(ex.task_slug || "") + "</div></td>" +
+      "<td>" + esc(ex.provider || "—") + "</td>" +
+      "<td>" + statusBadge(ex.status, ex.security_flagged) + "</td>" +
+      '<td class="num-col mono">' + scoreHtml + "</td>" +
+      '<td class="num-col mono">' + testsText + "</td>" +
+      '<td class="num-col mono">' + esc(durText) + "</td>" +
+      "<td>" + formatDate(ex.created_at) + "</td>" +
+      "</tr>"
+    );
+  }).join("");
+}
+
+function renderTasks(tasks) {
+  var tbody = document.getElementById("tasksTable");
+  document.getElementById("tasksSubtitle").textContent = tasks.length + (tasks.length === 1 ? " task" : " tasks") + " registered";
+  if (!tasks.length) {
+    tbody.innerHTML = '<tr><td colspan="4" class="empty-note">No benchmark tasks found.</td></tr>';
+    return;
+  }
+  tbody.innerHTML = tasks.map(function (t) {
+    return (
+      "<tr>" +
+      '<td class="mono">' + esc(t.slug) + "</td>" +
+      "<td>" + esc(t.name) + "</td>" +
+      "<td>" + esc(t.category) + "</td>" +
+      "<td>" + difficultyBadge(t.difficulty) + "</td>" +
+      "</tr>"
+    );
+  }).join("");
+}
+
+async function loadDashboard() {
+  var loadingEl = document.getElementById("loadingState");
+  var contentEl = document.getElementById("dashboardContent");
+  var errEl = document.getElementById("errorBanner");
+  var updatedEl = document.getElementById("lastUpdated");
+
+  loadingEl.hidden = false;
+  errEl.hidden = true;
+  updatedEl.textContent = "Refreshing benchmark data…";
+
+  try {
+    var urls = ["/api/dashboard", "/api/tasks", "/api/providers", "/api/runs"];
+    var responses = await Promise.all([
+      fetch("/api/dashboard", { headers: { "Accept": "application/json" } }),
+      fetch("/api/tasks", { headers: { "Accept": "application/json" } }),
+      fetch("/api/providers", { headers: { "Accept": "application/json" } }),
+      fetch("/api/runs", { headers: { "Accept": "application/json" } })
+    ]);
+    var results = await Promise.all(responses.map(function (res, idx) {
+      return readJsonOrThrow(urls[idx], res);
+    }));
+    var dash = results[0] || {};
+    var tasks = Array.isArray(results[1]) ? results[1] : [];
+    var providers = Array.isArray(results[2]) ? results[2] : [];
+    var runs = Array.isArray(results[3]) ? results[3] : [];
+
+    var execs = collectExecutions(runs);
+    var scored = execs.filter(function (ex) {
+      return ex.score !== null && ex.score !== undefined && Number.isFinite(Number(ex.score));
+    });
+
+    renderStats(dash, tasks, providers);
+    renderExecutions(execs);
+    renderTasks(tasks);
+
+    if (scored.length === 0) {
+      document.getElementById("samplePreview").hidden = false;
+      document.getElementById("resultsCharts").hidden = true;
+    } else {
+      document.getElementById("samplePreview").hidden = true;
+      document.getElementById("resultsCharts").hidden = false;
+      renderLeaderboard(scored);
+      renderRecentScoresSvg(scored);
+    }
+
+    loadingEl.hidden = true;
+    contentEl.hidden = false;
+    updatedEl.textContent = "Updated " + new Date().toLocaleTimeString();
+  } catch (err) {
+    loadingEl.hidden = true;
+    errEl.hidden = false;
+    document.getElementById("errorText").textContent = err && err.message ? err.message : "Failed to load API data.";
+    updatedEl.textContent = "Failed to load data";
+  }
+}
+
+document.getElementById("refreshBtn").addEventListener("click", loadDashboard);
+document.getElementById("retryBtn").addEventListener("click", loadDashboard);
+
+loadDashboard();
+</script>
+</body>
+</html>

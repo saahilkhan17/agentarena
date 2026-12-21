@@ -62,14 +62,16 @@ class ReviewIn(BaseModel):
 
 # ----------------------------- seeding -----------------------------
 def seed(db: Session):
-    if not db.query(models.BenchmarkTask).count():
-        for task_json in sorted(BENCH_DIR.glob("*/task.json")):
-            data = json.loads(task_json.read_text(encoding="utf-8"))
+    existing_slugs = {row[0] for row in db.query(models.BenchmarkTask.slug).all()}
+    for task_json in sorted(BENCH_DIR.glob("*/task.json")):
+        data = json.loads(task_json.read_text(encoding="utf-8"))
+        if data["id"] not in existing_slugs:
             db.add(models.BenchmarkTask(
                 slug=data["id"], name=data["name"], category=data["category"],
                 difficulty=data["difficulty"], description=data["description"],
                 requirements=data["requirements"], acceptance_criteria=data["acceptance_criteria"],
                 max_execution_seconds=data["max_execution_seconds"], path=str(task_json.parent)))
+            existing_slugs.add(data["id"])
     defaults = [
         models.Provider(name="Reference solution (synthetic)", kind="reference",
                         command_template="", binary="", auth_env_var=""),
@@ -192,7 +194,9 @@ def create_provider(body: ProviderIn, db: Session = Depends(get_db)):
     if db.query(models.Provider).filter_by(name=body.name).first():
         raise HTTPException(409, "provider with that name already exists")
     p = models.Provider(**body.model_dump())
-    db.add(p); db.commit(); db.refresh(p)
+    db.add(p)
+    db.commit()
+    db.refresh(p)
     return provider_out(p)
 
 
@@ -203,7 +207,8 @@ def patch_provider(provider_id: int, body: ProviderPatch, db: Session = Depends(
         raise HTTPException(404, "provider not found")
     for k, v in body.model_dump(exclude_none=True).items():
         setattr(p, k, v)
-    db.commit(); db.refresh(p)
+    db.commit()
+    db.refresh(p)
     return provider_out(p)
 
 
@@ -243,7 +248,8 @@ def _get_task(db, slug):
 def create_run(body: RunIn, background: BackgroundTasks, db: Session = Depends(get_db)):
     task = _get_task(db, body.task_slug)
     run = models.BenchmarkRun(task_id=task.id, status="running")
-    db.add(run); db.flush()
+    db.add(run)
+    db.flush()
     execution_ids = []
     for pid in body.provider_ids:
         p = db.get(models.Provider, pid)
@@ -252,7 +258,8 @@ def create_run(body: RunIn, background: BackgroundTasks, db: Session = Depends(g
         if not p.enabled:
             raise HTTPException(400, f"provider '{p.name}' is disabled")
         ex = models.AgentExecution(run_id=run.id, provider_id=p.id, task_id=task.id, status="queued")
-        db.add(ex); db.flush()
+        db.add(ex)
+        db.flush()
         execution_ids.append(ex.id)
     db.commit()
     for eid in execution_ids:
@@ -273,12 +280,16 @@ def import_result(body: ImportIn, background: BackgroundTasks, db: Session = Dep
         provider = db.query(models.Provider).filter_by(name=body.provider_name).first()
     if provider is None:
         provider = models.Provider(name=body.provider_name, kind="manual")
-        db.add(provider); db.flush()
+        db.add(provider)
+        db.flush()
     run = models.BenchmarkRun(task_id=task.id, status="running")
-    db.add(run); db.flush()
+    db.add(run)
+    db.flush()
     ex = models.AgentExecution(run_id=run.id, provider_id=provider.id, task_id=task.id,
                                 status="queued", usage=body.usage or {})
-    db.add(ex); db.flush(); db.commit()
+    db.add(ex)
+    db.flush()
+    db.commit()
     background.add_task(execution_engine.run_execution, ex.id, body.patch_text, body.files,
                         f"[manual import] supplied by {provider.name}\n{body.logs}\n")
     return {"run_id": run.id, "execution_id": ex.id, "status": "queued"}
@@ -308,14 +319,17 @@ def rerun(run_id: int, background: BackgroundTasks, db: Session = Depends(get_db
     if not old:
         raise HTTPException(404, "run not found")
     run = models.BenchmarkRun(task_id=old.task_id, status="running")
-    db.add(run); db.flush()
+    db.add(run)
+    db.flush()
     ids = []
     for e in old.executions:
         # rerunning a manual import without its original artifact would be meaningless
         if e.provider and e.provider.kind == "manual":
             continue
         ex = models.AgentExecution(run_id=run.id, provider_id=e.provider_id, task_id=old.task_id, status="queued")
-        db.add(ex); db.flush(); ids.append(ex.id)
+        db.add(ex)
+        db.flush()
+        ids.append(ex.id)
     db.commit()
     for eid in ids:
         background.add_task(execution_engine.run_execution, eid)
@@ -336,7 +350,9 @@ def add_review(execution_id: int, body: ReviewIn, db: Session = Depends(get_db))
     if not ex:
         raise HTTPException(404, "execution not found")
     fb = models.ReviewerFeedback(execution_id=ex.id, **body.model_dump())
-    db.add(fb); db.commit(); db.refresh(fb)
+    db.add(fb)
+    db.commit()
+    db.refresh(fb)
     return {"id": fb.id, "execution_id": ex.id, "verdict": fb.verdict,
             "note": "human override stored separately from the automatic score"}
 
@@ -381,6 +397,12 @@ def export_report(execution_id: int, db: Session = Depends(get_db)):
 @app.get("/")
 def index():
     return FileResponse(STATIC_DIR / "index.html")
+
+
+@app.get("/results")
+@app.get("/dashboard")
+def results_dashboard():
+    return FileResponse(STATIC_DIR / "results.html", media_type="text/html")
 
 
 app.mount("/static", StaticFiles(directory=str(STATIC_DIR)), name="static")

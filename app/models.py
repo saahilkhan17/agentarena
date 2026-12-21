@@ -1,6 +1,5 @@
 import datetime as dt
-from sqlalchemy import (Boolean, Float, ForeignKey, Integer, JSON, String, Text,
-                        UniqueConstraint)
+from sqlalchemy import Boolean, Float, ForeignKey, Integer, JSON, String, Text
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 from .db import Base
 
