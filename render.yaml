@@ -1,0 +1,15 @@
+# Render Blueprint — deploy AgentArena on the free web-service plan.
+# Apply via: Render dashboard → New + → Blueprint → select this repo.
+# Note: free services sleep when idle and use an ephemeral filesystem,
+# so runs/history reset on redeploy/restart. Fine for demos.
+services:
+  - type: web
+    name: agentarena
+    runtime: docker
+    plan: free
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    healthCheckPath: /api/health
+    envVars:
+      - key: DATABASE_URL
+        value: sqlite:///./agentarena.db

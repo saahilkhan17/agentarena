@@ -82,6 +82,13 @@ def execute(provider, workspace, task, timeout: int) -> dict:
     argv = []
     for tok in shlex.split(provider.command_template):
         argv.append(prompt if tok == "{prompt}" else str(workspace) if tok == "{workspace}" else tok)
+    # Windows: bare names don't resolve to npm .cmd/.bat shims via CreateProcess.
+    if argv:
+        resolved = shutil.which(argv[0]) or argv[0]
+        if resolved.lower().endswith((".cmd", ".bat")):
+            argv = [os.environ.get("COMSPEC", "cmd.exe"), "/c", resolved, *argv[1:]]
+        else:
+            argv = [resolved, *argv[1:]]
     try:
         proc = subprocess.run(argv, cwd=str(workspace), capture_output=True, text=True,
                               timeout=timeout, env={**os.environ})
