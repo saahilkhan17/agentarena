@@ -52,7 +52,7 @@ def check_availability(provider) -> dict:
     version = ""
     if path:
         try:
-            out = subprocess.run([path, "--version"], capture_output=True, text=True, timeout=10)
+            out = subprocess.run([path, "--version"], capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=10)
             version = (out.stdout or out.stderr).strip().splitlines()[0][:120] if (out.stdout or out.stderr) else ""
         except Exception:
             version = ""
@@ -90,7 +90,7 @@ def execute(provider, workspace, task, timeout: int) -> dict:
         else:
             argv = [resolved, *argv[1:]]
     try:
-        proc = subprocess.run(argv, cwd=str(workspace), capture_output=True, text=True,
+        proc = subprocess.run(argv, cwd=str(workspace), capture_output=True, text=True, encoding="utf-8", errors="replace",
                               timeout=timeout, env={**os.environ})
         logs = (proc.stdout or "") + (proc.stderr or "")
         status = "completed" if proc.returncode == 0 else "failed"
