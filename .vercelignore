@@ -1,0 +1,12 @@
+.git
+.venv
+benchmarks
+tests
+docs
+scripts
+__pycache__
+*.db
+data
+.coverage
+htmlcov
+.vercel

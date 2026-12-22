@@ -1,0 +1,13 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": null,
+  "buildCommand": null,
+  "outputDirectory": "app/static",
+  "rewrites": [
+    { "source": "/api/:path*", "destination": "https://agentarena-lqa1.onrender.com/api/:path*" },
+    { "source": "/docs", "destination": "https://agentarena-lqa1.onrender.com/docs" },
+    { "source": "/static/:path*", "destination": "/:path*" },
+    { "source": "/results", "destination": "/results.html" },
+    { "source": "/dashboard", "destination": "/results.html" }
+  ]
+}
