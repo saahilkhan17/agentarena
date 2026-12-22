@@ -9,6 +9,7 @@
 [![FastAPI](https://img.shields.io/badge/FastAPI-backend-009688.svg)](https://fastapi.tiangolo.com/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 [![18 Benchmark Tasks](https://img.shields.io/badge/Benchmarks-18_tasks-green.svg)](#-benchmark-tasks)
+[![Live Demo](https://img.shields.io/badge/Live%20Demo-agentarena--one.vercel.app-brightgreen)](https://agentarena-one.vercel.app)
 
 </div>
 
