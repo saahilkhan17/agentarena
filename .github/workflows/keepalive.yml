@@ -1,0 +1,28 @@
+name: keepalive
+
+# Render's free web service spins down after ~15 min without traffic.
+# This scheduled workflow (runs on GitHub's servers, not the owner's laptop)
+# pings the Render backend every 5 minutes so it stays awake 24/7.
+# Note: GitHub may delay scheduled runs off-peak; worst case the service
+# briefly sleeps and wakes on the next request (~1 min cold start).
+
+on:
+  schedule:
+    - cron: "*/5 * * * *"
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Ping Render backend (keeps it awake)
+        run: |
+          curl -fsS --retry 3 --retry-all-errors --retry-delay 10 --max-time 120 \
+            https://agentarena-lqa1.onrender.com/api/health
+      - name: Ping Vercel frontend API proxy
+        run: |
+          curl -fsS --retry 2 --retry-all-errors --retry-delay 10 --max-time 120 \
+            https://agentarena-one.vercel.app/api/health
